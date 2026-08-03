@@ -27,11 +27,17 @@ export type NavGroup = {
 
 export const navGroups: NavGroup[] = [
   {
-    id: "build",
-    label: "Build",
+    id: "mission",
+    label: "Mission",
     items: [
       { label: "Workspace", to: "/", icon: LayoutGrid, hint: "Your active surface" },
       { label: "Roadmap", to: "/roadmap", icon: RouteIcon, hint: "Engineering paths" },
+    ],
+  },
+  {
+    id: "build",
+    label: "Build",
+    items: [
       { label: "Lessons", to: "/lessons", icon: BookOpen, hint: "Guided units" },
       { label: "Labs", to: "/labs", icon: FlaskConical, hint: "Interactive labs" },
       { label: "Projects", to: "/projects", icon: Boxes, hint: "Real systems" },
@@ -55,5 +61,6 @@ export const navGroups: NavGroup[] = [
     ],
   },
 ];
+
 
 export const allNavItems: NavItem[] = navGroups.flatMap((g) => g.items);
