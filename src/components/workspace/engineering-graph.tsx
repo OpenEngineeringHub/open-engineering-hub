@@ -37,7 +37,7 @@ export function EngineeringGraph() {
               {node.state === "locked" ? (
                 <Lock className="size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
               ) : (
-                <span className="shrink-0 type-cli text-primary">active</span>
+                <span className={cn("shrink-0 type-cli", node.state === "active" ? "text-primary" : "text-accent")}>{node.state === "active" ? "active" : "done"}</span>
               )}
             </div>
             {i < engineeringGraph.length - 1 && (
