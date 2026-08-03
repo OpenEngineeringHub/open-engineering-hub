@@ -369,3 +369,29 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- Elevation & depth ---------------------------------------------- */
+
+@utility elevation-flat {
+  box-shadow: var(--shadow-flat);
+}
+@utility elevation-raised {
+  box-shadow: var(--shadow-raised);
+}
+@utility elevation-overlay {
+  box-shadow: var(--shadow-overlay);
+}
+
+/* A subtle top-light sheen used on primary surfaces to create layering. */
+@utility surface-sheen {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-foreground) 4%, transparent),
+    transparent 120px
+  );
+}
+
+@utility hairline-x {
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
