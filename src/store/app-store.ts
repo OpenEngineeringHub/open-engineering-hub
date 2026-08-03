@@ -72,11 +72,14 @@ export const useAppStore = create<AppState>()(
       },
       closeTerminalTab: (id) => {
         const tabs = get().terminalTabs.filter((t) => t.id !== id);
-        const next = tabs.length ? tabs : [{ id: "shell-1", title: "shell" }];
+        const next: TerminalTab[] = tabs.length
+          ? tabs
+          : [{ id: "shell-1", title: "shell" }];
+        const first = next[0]!;
         set({
           terminalTabs: next,
           activeTerminalTabId:
-            get().activeTerminalTabId === id ? next[0].id : get().activeTerminalTabId,
+            get().activeTerminalTabId === id ? first.id : get().activeTerminalTabId,
         });
       },
       setActiveTerminalTab: (id) => set({ activeTerminalTabId: id }),
