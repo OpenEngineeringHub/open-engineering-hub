@@ -1,8 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Terminal, Command as CommandIcon, PanelRight } from "lucide-react";
-import { WorkspacePage, WorkspaceHeader, Panel } from "@/components/workspace/workspace-page";
-import { SystemDiagram } from "@/components/visuals/system-diagram";
-import { useAppStore } from "@/store/app-store";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { WorkspacePage } from "@/components/workspace/workspace-page";
+import { Module } from "@/components/workspace/module";
+import { CurrentMission } from "@/components/workspace/current-mission";
+import { RecentLabs } from "@/components/workspace/recent-labs";
+import { EngineeringGraph } from "@/components/workspace/engineering-graph";
+import { ResearchFeed } from "@/components/workspace/research-feed";
+import { TerminalChallenge } from "@/components/workspace/terminal-challenge";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -11,7 +14,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "The workspace shell of Open Engineering Hub: a free, open-source platform where developers master engineering by building real systems.",
+          "Your engineering operating system: current mission, labs, engineering graph, research feed and today's terminal challenge.",
       },
       { property: "og:title", content: "Workspace — Open Engineering Hub" },
       {
@@ -19,74 +22,63 @@ export const Route = createFileRoute("/")({
         content:
           "Learn engineering by building: CLI, interactive labs, simulations, projects, debugging and research.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Workspace,
 });
 
 function Workspace() {
-  const toggleTerminal = useAppStore((s) => s.toggleTerminal);
-  const setCommandPaletteOpen = useAppStore((s) => s.setCommandPaletteOpen);
-  const toggleContextPanel = useAppStore((s) => s.toggleContextPanel);
-
   return (
     <WorkspacePage>
-      <WorkspaceHeader
-        eyebrow="Workspace"
-        title="Open Engineering Hub"
-        description="Nothing is loaded. Open a roadmap, lab or project and it renders here — the workspace is the surface every future page reuses."
-      />
+      <header className="mb-10">
+        <p className="type-label">Continue building</p>
+        <h1 className="mt-2 type-display text-foreground">Inference Engineering</h1>
+      </header>
 
-      <Panel className="mt-10 grid-field">
-        <SystemDiagram className="mx-auto max-w-2xl" />
-      </Panel>
+      <div className="space-y-12">
+        <Module label="Current mission">
+          <CurrentMission />
+        </Module>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <ShellHint
-          icon={CommandIcon}
-          title="Command palette"
-          shortcut="⌘K"
-          onClick={() => setCommandPaletteOpen(true)}
-        />
-        <ShellHint
-          icon={Terminal}
-          title="Integrated terminal"
-          shortcut="⌘`"
-          onClick={toggleTerminal}
-        />
-        <ShellHint
-          icon={PanelRight}
-          title="Context panel"
-          shortcut="Toggle"
-          onClick={toggleContextPanel}
-        />
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+          <Module label="Recent labs" action={<ModuleLink to="/labs">All labs</ModuleLink>}>
+            <RecentLabs />
+          </Module>
+
+          <Module
+            label="Engineering graph"
+            action={<ModuleLink to="/roadmap">Roadmap</ModuleLink>}
+          >
+            <EngineeringGraph />
+          </Module>
+        </div>
+
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
+          <Module
+            label="Research feed"
+            action={<ModuleLink to="/research">Open research</ModuleLink>}
+          >
+            <ResearchFeed />
+          </Module>
+
+          <Module label="Today's terminal challenge">
+            <TerminalChallenge />
+          </Module>
+        </div>
       </div>
     </WorkspacePage>
   );
 }
 
-function ShellHint({
-  icon: Icon,
-  title,
-  shortcut,
-  onClick,
-}: {
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  title: string;
-  shortcut: string;
-  onClick: () => void;
-}) {
+function ModuleLink({ to, children }: { to: string; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 text-left transition-colors duration-150 ease-[var(--ease-standard)] hover:border-border-strong hover:bg-elevated"
+    <Link
+      to={to}
+      className="type-caption transition-colors duration-150 hover:text-foreground"
     >
-      <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-      <span className="min-w-0 flex-1 truncate type-nav">{title}</span>
-      <kbd className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 type-cli text-muted-foreground">
-        {shortcut}
-      </kbd>
-    </button>
+      {children}
+    </Link>
   );
 }
