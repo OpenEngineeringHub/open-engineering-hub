@@ -48,7 +48,12 @@ export const useAppStore = create<AppState>()(
       contextPanelOpen: true,
       terminalOpen: false,
       terminalHeight: 240,
-      terminalTabs: [{ id: "shell-1", title: "shell" }],
+      terminalTabs: [
+        { id: "shell-1", title: "shell" },
+        { id: "logs-1", title: "logs" },
+        { id: "output-1", title: "output" },
+        { id: "tests-1", title: "tests" },
+      ],
       activeTerminalTabId: "shell-1",
       commandPaletteOpen: false,
 
@@ -87,7 +92,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: "oeh.shell",
-      version: 1,
+      version: 2,
       skipHydration: true,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({

@@ -1,29 +1,38 @@
-import { Check, Play, Circle } from "lucide-react";
+import { Check, Play, Circle, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { recentLabs } from "@/lib/workspace-state";
+import { recentLabs, type LabState } from "@/lib/workspace-state";
 import { ModuleSurface } from "@/components/workspace/module";
 import { cn } from "@/lib/utils";
+
+const meta: Record<
+  LabState["status"],
+  { icon: typeof Check; label: string; tone: string }
+> = {
+  done: { icon: Check, label: "completed", tone: "text-primary" },
+  active: { icon: Play, label: "running", tone: "text-accent" },
+  queued: { icon: Circle, label: "queued", tone: "text-muted-foreground" },
+  failed: { icon: X, label: "failed", tone: "text-danger" },
+};
 
 export function RecentLabs() {
   return (
     <ModuleSurface className="divide-y divide-border overflow-hidden">
       {recentLabs.map((lab) => {
-        const Icon = lab.status === "done" ? Check : lab.status === "active" ? Play : Circle;
+        const { icon: Icon, label, tone } = meta[lab.status];
         return (
           <Link
             key={lab.id}
             to="/labs"
-            className="flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-elevated"
+            className="flex items-center gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-elevated"
           >
-            <Icon
+            <span
               className={cn(
-                "size-3.5 shrink-0",
-                lab.status === "done" && "text-primary",
-                lab.status === "active" && "text-accent",
-                lab.status === "queued" && "text-muted-foreground",
+                "inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-elevated",
+                tone,
               )}
-              strokeWidth={2}
-            />
+            >
+              <Icon className="size-3.5" strokeWidth={2} />
+            </span>
             <span
               className={cn(
                 "min-w-0 flex-1 truncate type-nav",
@@ -32,8 +41,9 @@ export function RecentLabs() {
             >
               {lab.title}
             </span>
-            <span className="shrink-0 type-cli text-muted-foreground">
-              {lab.status === "done" ? "passed" : lab.status === "active" ? "running" : "queued"}
+            <span className={cn("shrink-0 type-cli", tone)}>{label}</span>
+            <span className="w-16 shrink-0 text-right type-cli text-muted-foreground">
+              {lab.time}
             </span>
           </Link>
         );
