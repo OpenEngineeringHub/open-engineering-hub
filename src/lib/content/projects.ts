@@ -1,0 +1,95 @@
+export const activeProject = {
+  id: "streaming-proxy",
+  name: "oeh/latency-aware-router",
+  title: "Latency-aware router for model replicas",
+  summary:
+    "A Rust reverse proxy that routes chat completions across four vLLM replicas using live queue depth instead of round-robin, keeping p95 TTFT under 500 ms during traffic spikes.",
+  completion: 62,
+  build: "passing" as const,
+  branch: "feat/queue-aware-routing",
+  branches: [
+    { name: "main", ahead: 0, behind: 0, protected: true },
+    { name: "feat/queue-aware-routing", ahead: 11, behind: 2, protected: false },
+    { name: "fix/sse-heartbeat", ahead: 3, behind: 0, protected: false },
+  ],
+  stack: ["Rust", "Tokio", "Hyper", "Prometheus", "Kubernetes"],
+  architecture: ["client", "router", "queue probe", "replica pool", "GPU"],
+  milestones: [
+    { id: "m1", label: "Transport & SSE passthrough", state: "done" as const, due: "Jul 12" },
+    { id: "m2", label: "Queue-depth probe + scoring", state: "active" as const, due: "Aug 09" },
+    { id: "m3", label: "Failover & circuit breaking", state: "todo" as const, due: "Aug 21" },
+    { id: "m4", label: "Load test at 512 streams", state: "todo" as const, due: "Sep 02" },
+  ],
+  tasks: [
+    { id: "t1", label: "Stream response bodies without buffering", state: "done" as const, area: "transport" },
+    { id: "t2", label: "Scrape /metrics every 250 ms per replica", state: "done" as const, area: "probe" },
+    { id: "t3", label: "Score replicas by pending + running seqs", state: "active" as const, area: "routing" },
+    { id: "t4", label: "Drain replica on PodDisruptionBudget event", state: "todo" as const, area: "k8s" },
+    { id: "t5", label: "Emit ttft_seconds histogram", state: "todo" as const, area: "observability" },
+  ],
+  files: [
+    { path: "src/main.rs", change: "+142 −18" },
+    { path: "src/router/score.rs", change: "+96 −0" },
+    { path: "src/probe/metrics.rs", change: "+61 −4" },
+    { path: "deploy/router.yaml", change: "+27 −3" },
+    { path: "README.md", change: "+40 −11" },
+  ],
+  timeline: [
+    { t: "2h ago", msg: "score.rs: weight pending queue 3× over running", kind: "commit" as const },
+    { t: "yesterday", msg: "CI green — 214 tests, 38 s", kind: "build" as const },
+    { t: "2d ago", msg: "Load test: p95 TTFT 480 ms at 256 streams", kind: "note" as const },
+    { t: "4d ago", msg: "Opened PR #34 queue-aware routing", kind: "pr" as const },
+  ],
+  deliverables: [
+    "Router binary with Prometheus metrics",
+    "Helm chart with HPA on tokens/sec",
+    "Load test report at 128 / 256 / 512 streams",
+    "Runbook for replica drain",
+  ],
+  acceptance: [
+    { id: "a1", label: "p95 TTFT < 500 ms at 256 concurrent streams", done: true },
+    { id: "a2", label: "Zero dropped streams during rolling restart", done: false },
+    { id: "a3", label: "Router adds < 5 ms overhead at p99", done: true },
+    { id: "a4", label: "Recovers from a dead replica in < 2 s", done: false },
+  ],
+  docs: [
+    { title: "Architecture decision record 003 — scoring", minutes: 6 },
+    { title: "Runbook: draining a replica", minutes: 4 },
+    { title: "Metrics contract with vLLM", minutes: 3 },
+  ],
+};
+
+export const projectList = [
+  {
+    id: "streaming-proxy",
+    name: "latency-aware-router",
+    summary: "Queue-depth routing across vLLM replicas",
+    completion: 62,
+    build: "passing" as const,
+    hoursLeft: 9,
+  },
+  {
+    id: "kv-explorer",
+    name: "kv-cache-explorer",
+    summary: "Visualise paged KV blocks during decode",
+    completion: 38,
+    build: "failing" as const,
+    hoursLeft: 14,
+  },
+  {
+    id: "fused-attn",
+    name: "fused-attention-kernel",
+    summary: "Triton kernel fusing QK^T, softmax and PV",
+    completion: 12,
+    build: "queued" as const,
+    hoursLeft: 26,
+  },
+  {
+    id: "container-runtime",
+    name: "mini-container-runtime",
+    summary: "Namespaces + cgroups v2 in 700 lines of Go",
+    completion: 100,
+    build: "passing" as const,
+    hoursLeft: 0,
+  },
+];
