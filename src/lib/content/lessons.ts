@@ -60,7 +60,6 @@ export const activeLesson = {
     { id: "performance", label: "Performance notes" },
   ],
   pipeline: ["client", "edge proxy", "router", "vLLM replica", "GPU"],
-  serverCode = "",
 };
 
 export const lessonServerCode = `# FastAPI: flush-correct SSE for token streaming
