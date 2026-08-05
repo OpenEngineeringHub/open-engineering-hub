@@ -57,7 +57,7 @@ const statusTone = {
 
 function RoadmapPage() {
   const [selectedId, setSelectedId] = useState("networking");
-  const selected = roadmapNodes.find((n) => n.id === selectedId) ?? roadmapNodes[0];
+  const selected = roadmapNodes.find((n) => n.id === selectedId) ?? roadmapNodes[0]!;
   const overall = Math.round(
     roadmapNodes.reduce((a, n) => a + n.completion, 0) / roadmapNodes.length,
   );
