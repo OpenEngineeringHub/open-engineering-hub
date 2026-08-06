@@ -102,12 +102,28 @@
 
   --radius: 12px;
 
-  /* Shell metrics */
+  /* Shell metrics — fluid, never fixed pixels */
   --shell-topbar-height: 48px;
-  --shell-sidebar-width: 232px;
+  --shell-sidebar-width: clamp(196px, 15vw, 252px);
   --shell-sidebar-width-collapsed: 56px;
-  --shell-context-width: 320px;
-  --shell-terminal-height: 240px;
+  --shell-context-width: clamp(272px, 20vw, 360px);
+  --shell-terminal-height: clamp(180px, 26vh, 300px);
+
+  /* Per-page content measures — each module chooses its own */
+  --measure-form: 680px;
+  --measure-doc: 860px;
+  --measure-research: 1080px;
+  --measure-dashboard: 1400px;
+  --measure-wide: 1680px;
+
+  /* Safe gutters: 16 mobile · 24 tablet · 32 desktop */
+  --gutter: 16px;
+
+  /* Vertical rhythm */
+  --section-gap: 48px;
+  --block-gap: 32px;
+  --stack-gap: 24px;
+
 
   /* Light theme */
   --background: oklch(0.985 0.002 250);
