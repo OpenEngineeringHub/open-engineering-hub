@@ -230,41 +230,26 @@ export function SplitLayout({
 }) {
   return (
     <div
-      className={cn("grid min-w-0 gap-8 lg:gap-10", className)}
-      style={{
-        gridTemplateColumns: undefined,
-      }}
+      className={cn(
+        "grid min-w-0 gap-8 lg:gap-10",
+        asideFirst
+          ? "lg:grid-cols-[var(--aside)_minmax(0,1fr)]"
+          : "lg:grid-cols-[minmax(0,1fr)_var(--aside)]",
+        className,
+      )}
+      style={{ ["--aside" as string]: asideWidth } as React.CSSProperties}
     >
-      <div
-        className="grid min-w-0 gap-8 lg:gap-10"
-        style={
-          {
-            gridTemplateColumns: `minmax(0,1fr)`,
-          } as React.CSSProperties
-        }
-      >
-        <div
-          className={cn(
-            "grid min-w-0 gap-8 lg:gap-10",
-            asideFirst
-              ? "lg:grid-cols-[var(--aside)_minmax(0,1fr)]"
-              : "lg:grid-cols-[minmax(0,1fr)_var(--aside)]",
-          )}
-          style={{ ["--aside" as string]: asideWidth }}
-        >
-          {asideFirst ? (
-            <>
-              <aside className="order-last min-w-0 lg:order-first">{aside}</aside>
-              <div className="min-w-0">{children}</div>
-            </>
-          ) : (
-            <>
-              <div className="min-w-0">{children}</div>
-              <aside className="min-w-0">{aside}</aside>
-            </>
-          )}
-        </div>
-      </div>
+      {asideFirst ? (
+        <>
+          <aside className="order-last min-w-0 lg:order-first">{aside}</aside>
+          <div className="min-w-0">{children}</div>
+        </>
+      ) : (
+        <>
+          <div className="min-w-0">{children}</div>
+          <aside className="min-w-0">{aside}</aside>
+        </>
+      )}
     </div>
   );
 }
