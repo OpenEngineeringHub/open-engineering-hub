@@ -411,3 +411,115 @@
   border-left: 1px solid var(--color-border);
   border-right: 1px solid var(--color-border);
 }
+
+/* ---- Layout engine --------------------------------------------------- */
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --section-gap: 32px;
+    --block-gap: 24px;
+    --stack-gap: 16px;
+  }
+}
+
+/* One measure per page type. Content decides its own width. */
+@utility measure-form {
+  max-width: var(--measure-form);
+}
+@utility measure-doc {
+  max-width: var(--measure-doc);
+}
+@utility measure-research {
+  max-width: var(--measure-research);
+}
+@utility measure-dashboard {
+  max-width: var(--measure-dashboard);
+}
+@utility measure-wide {
+  max-width: var(--measure-wide);
+}
+
+@utility page-gutter {
+  padding-inline: var(--gutter);
+}
+
+@utility section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+@utility block-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+}
+
+/* Independent scroll region with a quiet scrollbar. */
+@utility scroll-region {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in oklab, var(--color-border-strong) 80%, transparent)
+      transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+  &:hover::-webkit-scrollbar-thumb,
+  &:focus-within::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--color-border-strong) 80%, transparent);
+  }
+}
+
+/* ---- Typography: stronger hierarchy ---------------------------------- */
+
+@utility type-h2 {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+@utility type-h3 {
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+/* Long-form reading: 66–75 characters, generous leading. */
+@utility prose-measure {
+  max-width: 68ch;
+}
+@utility type-prose {
+  font-size: 15.5px;
+  line-height: 27px;
+  letter-spacing: -0.004em;
+  font-weight: 420;
+  color: color-mix(in oklab, var(--color-foreground) 86%, transparent);
+}
+
+/* A labelled rule instead of another card wrapper. */
+@utility rule-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: color-mix(in oklab, var(--color-border) 90%, transparent);
+  }
+}
