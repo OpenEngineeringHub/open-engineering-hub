@@ -33,9 +33,9 @@ export function Page({
   children,
   className,
 }: {
-  measure?: Measure;
+  measure?: Measure | undefined;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <div
@@ -59,7 +59,7 @@ export function Workbench({
   className,
 }: {
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <div className={cn("flex h-full min-h-0 w-full flex-col", className)}>{children}</div>
@@ -108,14 +108,14 @@ export function PageHeader({
   className,
   size = "default",
 }: {
-  breadcrumb?: { label: string; to?: string }[];
-  eyebrow?: string;
+  breadcrumb?: { label: string; to?: string }[] | undefined;
+  eyebrow?: string | undefined;
   title: string;
-  description?: string;
+  description?: string | undefined;
   actions?: ReactNode;
   meta?: ReactNode;
-  className?: string;
-  size?: "default" | "compact";
+  className?: string | undefined;
+  size?: "default" | "compact" | undefined;
 }) {
   return (
     <header className={cn("min-w-0", className)}>
@@ -163,11 +163,11 @@ export function Section({
   className,
   as: As = "section",
 }: {
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   action?: ReactNode;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
   as?: "section" | "div";
 }) {
   return (
@@ -192,9 +192,9 @@ export function Stack({
   children,
   className,
 }: {
-  gap?: "section" | "block" | "stack";
+  gap?: "section" | "block" | "stack" | undefined;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <div
@@ -224,9 +224,9 @@ export function SplitLayout({
 }: {
   children: ReactNode;
   aside: ReactNode;
-  asideWidth?: string;
-  asideFirst?: boolean;
-  className?: string;
+  asideWidth?: string | undefined;
+  asideFirst?: boolean | undefined;
+  className?: string | undefined;
 }) {
   return (
     <div
