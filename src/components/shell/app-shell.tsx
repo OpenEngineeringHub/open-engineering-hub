@@ -37,10 +37,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col">
             <main
               id="workspace"
-              className="min-h-0 flex-1 overflow-y-auto bg-background"
+              className="scroll-region min-h-0 flex-1 bg-background"
             >
               {children}
             </main>
+
             <TerminalPanel />
           </div>
 
