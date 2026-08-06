@@ -146,3 +146,19 @@ llm = LLM(
     },
   ],
 };
+
+export type TestCase = { id: string; name: string; state: "pass" | "fail" | "pending"; ms: number };
+
+export const labTests: TestCase[] = [
+  { id: "tc1", name: "kv_bytes_per_token equals 131072", state: "pass", ms: 4 },
+  { id: "tc2", name: "gpu blocks satisfy 128 streams @ 2048 tok", state: "fail", ms: 12 },
+  { id: "tc3", name: "preempted_requests == 0", state: "fail", ms: 812 },
+  { id: "tc4", name: "throughput >= 1900 tok/s", state: "pending", ms: 0 },
+  { id: "tc5", name: "server boots without OOM", state: "pass", ms: 2140 },
+];
+
+export const labKeymap = [
+  { keys: ["Ctrl", "Enter"], action: "Run" },
+  { keys: ["Ctrl", "Shift", "Enter"], action: "Submit" },
+  { keys: ["Ctrl", "K"], action: "Command palette" },
+];

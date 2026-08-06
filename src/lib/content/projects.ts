@@ -93,3 +93,112 @@ export const projectList = [
     hoursLeft: 0,
   },
 ];
+
+export const projectMeta = {
+  owner: "oeh",
+  repo: "latency-aware-router",
+  description:
+    "A Rust reverse proxy that routes chat completions across four vLLM replicas using live queue depth instead of round-robin, keeping p95 TTFT under 500 ms during traffic spikes.",
+  topics: ["rust", "tokio", "llm-serving", "kubernetes", "prometheus", "load-balancing"],
+  stats: {
+    stars: 214,
+    watchers: 18,
+    commits: 386,
+    branch: "feat/queue-aware-routing",
+    build: "passing" as const,
+    contributors: 4,
+    openIssues: 7,
+  },
+  license: "Apache-2.0",
+  links: [
+    { label: "Runbook", href: "#" },
+    { label: "Metrics dashboard", href: "#" },
+    { label: "Design doc", href: "#" },
+  ],
+};
+
+export const kanban = {
+  columns: [
+    {
+      id: "backlog",
+      title: "Backlog",
+      tickets: [
+        { id: "ISS-41", title: "Emit ttft_seconds histogram", tag: "observability", size: "M" },
+        { id: "ISS-44", title: "Add TLS passthrough for gRPC replicas", tag: "transport", size: "L" },
+        { id: "ISS-47", title: "Document scoring weights in ADR-003", tag: "docs", size: "S" },
+      ],
+    },
+    {
+      id: "in-progress",
+      title: "In progress",
+      tickets: [
+        { id: "ISS-33", title: "Score replicas by pending + running seqs", tag: "routing", size: "L" },
+        { id: "ISS-39", title: "Drain replica on PodDisruptionBudget event", tag: "k8s", size: "M" },
+      ],
+    },
+    {
+      id: "review",
+      title: "Review",
+      tickets: [
+        { id: "ISS-31", title: "Scrape /metrics every 250ms per replica", tag: "probe", size: "M" },
+        { id: "ISS-29", title: "SSE heartbeat to keep idle streams alive", tag: "transport", size: "S" },
+      ],
+    },
+    {
+      id: "done",
+      title: "Done",
+      tickets: [
+        { id: "ISS-12", title: "Stream response bodies without buffering", tag: "transport", size: "M" },
+        { id: "ISS-18", title: "Helm chart scaffolding", tag: "k8s", size: "L" },
+        { id: "ISS-22", title: "Prometheus exporter skeleton", tag: "observability", size: "S" },
+      ],
+    },
+  ],
+};
+
+export const fileTree = [
+  { path: "src/", type: "dir" as const, message: "score.rs: weight pending queue 3× over running", time: "2h ago" },
+  { path: "src/main.rs", type: "file" as const, message: "handle graceful shutdown on SIGTERM", time: "2h ago" },
+  { path: "src/router/score.rs", type: "file" as const, message: "weight pending queue 3× over running", time: "2h ago" },
+  { path: "src/router/mod.rs", type: "file" as const, message: "extract scoring trait", time: "3d ago" },
+  { path: "src/probe/metrics.rs", type: "file" as const, message: "scrape /metrics every 250ms", time: "3d ago" },
+  { path: "deploy/", type: "dir" as const, message: "add HPA on tokens/sec", time: "4d ago" },
+  { path: "deploy/router.yaml", type: "file" as const, message: "add HPA on tokens/sec", time: "4d ago" },
+  { path: "Cargo.toml", type: "file" as const, message: "bump tokio to 1.40", time: "6d ago" },
+  { path: "README.md", type: "file" as const, message: "document local dev setup", time: "6d ago" },
+];
+
+export const deployments = [
+  {
+    env: "production",
+    status: "success" as const,
+    sha: "a1c93fe",
+    duration: "1m 42s",
+    when: "2h ago",
+    log: ["Building release binary", "Running 214 tests", "Pushing image ghcr.io/oeh/router:a1c93fe", "Rolling update 4/4 pods", "Health checks green"],
+  },
+  {
+    env: "staging",
+    status: "success" as const,
+    sha: "f02b91d",
+    duration: "1m 12s",
+    when: "5h ago",
+    log: ["Building release binary", "Running 214 tests", "Pushing image ghcr.io/oeh/router:f02b91d", "Rolling update 2/2 pods"],
+  },
+  {
+    env: "preview/pr-34",
+    status: "building" as const,
+    sha: "9e7dd21",
+    duration: "0m 38s",
+    when: "3m ago",
+    log: ["Building release binary", "Running 214 tests…"],
+  },
+  {
+    env: "preview/pr-31",
+    status: "failed" as const,
+    sha: "6b1aa04",
+    duration: "0m 51s",
+    when: "1d ago",
+    log: ["Building release binary", "Running 214 tests", "FAILED probe::metrics::test_scrape_timeout"],
+  },
+];
