@@ -1,39 +1,25 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Clock, ListTree } from "lucide-react";
+import { Page, PageHeader, Stack } from "@/components/layout/page";
+import { CodeBlock, ProgressBar } from "@/components/common/primitives";
 import {
-  Bookmark,
-  Check,
-  ChevronRight,
-  Circle,
-  Clock,
-  Gauge,
-  Lightbulb,
-  ListTree,
-  Play,
-  ShieldCheck,
-  TriangleAlert,
-} from "lucide-react";
-import { WorkspacePage } from "@/components/workspace/workspace-page";
-import { ModuleSurface } from "@/components/workspace/module";
-import {
-  CodeBlock,
-  KeyHint,
-  ProgressBar,
-  RailSection,
-  SideRail,
-  StatusChip,
-  buttonGhost,
-} from "@/components/common/primitives";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { LessonNav } from "@/components/lesson/lesson-nav";
+import { LessonToc } from "@/components/lesson/lesson-toc";
+import { ArchDiagram, Callout, CheckpointQuiz } from "@/components/lesson/lesson-doc";
 import {
   activeLesson,
   lessonCallouts,
   lessonMath,
   lessonPerformance,
-  lessonQuestions,
   lessonServerCode,
-  lessonTree,
 } from "@/lib/content/lessons";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/lessons")({
   head: () => ({
@@ -42,335 +28,228 @@ export const Route = createFileRoute("/lessons")({
       {
         name: "description",
         content:
-          "Engineering documentation with architecture diagrams, runnable code, interactive checks, performance notes and common mistakes.",
+          "A documentation-style walkthrough of server-sent event streaming: transport architecture, a working FastAPI implementation, and a checkpoint quiz.",
       },
       { property: "og:title", content: "Lessons — Streaming tokens over SSE" },
       {
         property: "og:description",
-        content: "Documentation-grade lessons: objectives, diagrams, code, checks and performance notes.",
+        content: "Read the lesson on delivering the first token in under 200ms and keeping the stream unbuffered end to end.",
       },
       { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LessonsPage,
 });
 
 function LessonsPage() {
-  const [bookmarked, setBookmarked] = useState(false);
-
   return (
-    <WorkspacePage className="max-w-7xl">
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,250px)_minmax(0,1fr)_minmax(0,230px)]">
-        <LessonTree />
+    <Page measure="wide">
+      <div className="grid gap-10 xl:grid-cols-[220px_minmax(0,1fr)_200px]">
+        <NavColumn />
 
         <article className="min-w-0">
-          <header>
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="type-cli text-primary">{activeLesson.track}</p>
-              <span aria-hidden className="h-3 w-px bg-border-strong" />
-              <span className="type-caption">{activeLesson.chapter}</span>
-              <span className="inline-flex items-center gap-1.5 type-caption">
-                <Clock className="size-3.5" strokeWidth={1.75} />
-                {activeLesson.readMinutes} min read
-              </span>
-              <button
-                type="button"
-                onClick={() => setBookmarked((b) => !b)}
-                aria-pressed={bookmarked}
-                className={cn(
-                  "ml-auto inline-flex h-8 items-center gap-1.5 rounded-control border px-3 type-button transition-colors duration-150",
-                  bookmarked
-                    ? "border-primary/50 bg-primary/10 text-primary"
-                    : "border-border text-muted-foreground hover:bg-elevated hover:text-foreground",
-                )}
-              >
-                <Bookmark className="size-3.5" strokeWidth={1.9} />
-                {bookmarked ? "Bookmarked" : "Bookmark"}
-              </button>
-            </div>
-            <h1 className="mt-3 type-heading text-foreground">{activeLesson.title}</h1>
-            <div className="mt-4 flex items-center gap-3">
-              <ProgressBar value={activeLesson.progress} className="max-w-xs" />
-              <span className="type-cli text-muted-foreground">{activeLesson.progress}% complete</span>
-            </div>
-          </header>
-
-          <ModuleSurface className="mt-6 border-l-2 border-l-primary p-5">
-            <h2 className="type-label">Learning objective</h2>
-            <p className="mt-2 type-body">{activeLesson.objective}</p>
-          </ModuleSurface>
-
-          <Section id="why" title="Why streaming changes the transport">
-            <p className="type-body">
-              A unary completion is a single response: the server generates 400 tokens, then writes
-              them. Perceived latency is the full generation time — three to eight seconds. Streaming
-              splits that into two independent budgets: time to first token (TTFT) and time per output
-              token (TPOT). The user judges the first, your GPU bill is set by the second.
-            </p>
-            <p className="mt-3 type-body">
-              The catch is that every layer between the decoder and the browser was built to buffer.
-              Compression middleware wants a full block. nginx wants a full proxy buffer. Frameworks
-              want a Content-Length. Streaming is mostly the work of switching all of that off.
-            </p>
-            <div className="mt-4 rounded-card border border-border bg-elevated/60 px-4 py-3">
-              <p className="type-cli text-muted-foreground">latency model</p>
-              <pre className="mt-1 type-cli whitespace-pre text-foreground">{lessonMath}</pre>
-            </div>
-          </Section>
-
-          <Section id="architecture" title="Request path architecture">
-            <div className="grid-field flex flex-wrap items-center gap-2 rounded-card border border-border bg-background/40 p-5">
-              {activeLesson.pipeline.map((stage, i) => (
-                <div key={stage} className="flex items-center gap-2">
-                  <span className="rounded-md border border-border bg-surface px-3 py-1.5 type-cli text-muted-foreground">
-                    {stage}
-                  </span>
-                  {i < activeLesson.pipeline.length - 1 && (
-                    <ChevronRight className="size-3.5 text-border-strong" strokeWidth={2} />
-                  )}
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 type-body">
-              Each hop can hold your tokens. Prove where they stop by curling the origin with{" "}
-              <code className="rounded border border-border bg-elevated px-1 py-0.5 type-cli">-N</code>{" "}
-              and then walking outward one hop at a time.
-            </p>
-          </Section>
-
-          <Section id="implementation" title="Server implementation">
-            <CodeBlock code={lessonServerCode} language="python" filename="app/stream.py" />
-            <div className="mt-4 grid gap-2">
-              {lessonCallouts.map((c) => (
-                <Callout key={c.id} kind={c.kind} title={c.title} body={c.body} />
-              ))}
-            </div>
-          </Section>
-
-          <Section id="check" title="Check your understanding">
-            <div className="grid gap-3">
-              {lessonQuestions.map((q) => (
-                <Question key={q.id} q={q} />
-              ))}
-            </div>
-          </Section>
-
-          <Section id="pitfalls" title="Common mistakes">
-            <ul className="grid gap-2">
-              {[
-                "Adding a response-level gzip middleware globally and forgetting event-stream routes.",
-                "Computing token counts by draining the generator before returning it.",
-                "Relying on the client to detect a dead stream instead of sending heartbeats.",
-                "Load-testing with a client that reads the whole body — it hides all buffering bugs.",
-              ].map((m) => (
-                <li key={m} className="flex gap-2 rounded-control border border-border bg-surface px-3 py-2">
-                  <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" strokeWidth={1.9} />
-                  <span className="type-body">{m}</span>
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          <Section id="performance" title="Performance notes">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {lessonPerformance.map((p) => (
-                <div key={p.label} className="rounded-card border border-border bg-surface px-4 py-3">
-                  <p className="type-caption">{p.label}</p>
-                  <p className="mt-0.5 type-cli text-[15px] text-foreground">{p.value}</p>
-                  <p className="mt-1 type-caption">{p.note}</p>
-                </div>
-              ))}
-            </div>
-          </Section>
+          <MobileToc />
+          <Doc />
         </article>
 
-        <SideRail className="h-fit xl:sticky xl:top-6">
-          <RailSection label="On this page">
-            <nav className="grid gap-0.5">
-              {activeLesson.toc.map((t) => (
-                <a
-                  key={t.id}
-                  href={`#${t.id}`}
-                  className="truncate rounded-md px-2 py-1 type-caption transition-colors duration-150 hover:bg-elevated hover:text-foreground"
-                >
-                  {t.label}
-                </a>
-              ))}
-            </nav>
-          </RailSection>
-
-          <RailSection label="Engineering tips">
-            <div className="rounded-control border border-border bg-elevated px-3 py-2">
-              <p className="type-body">
-                Measure TTFT from the client, not the server. Server-side timers miss the proxy that
-                is holding your first byte.
-              </p>
-            </div>
-          </RailSection>
-
-          <RailSection label="Keyboard">
-            <ul className="grid gap-1.5">
-              {[
-                ["Next lesson", ["J"]],
-                ["Previous lesson", ["K"]],
-                ["Bookmark", ["B"]],
-                ["Command palette", ["⌘", "K"]],
-                ["Toggle terminal", ["⌘", "`"]],
-              ].map(([label, keys]) => (
-                <li key={label as string} className="flex items-center justify-between gap-2">
-                  <span className="type-caption">{label as string}</span>
-                  <KeyHint keys={keys as string[]} />
-                </li>
-              ))}
-            </ul>
-          </RailSection>
-
-          <RailSection label="Next up">
-            <button type="button" className={cn(buttonGhost, "w-full justify-between")}>
-              Load balancing replicas
-              <ChevronRight className="size-4" strokeWidth={2} />
-            </button>
-          </RailSection>
-        </SideRail>
+        <aside className="hidden min-w-0 xl:block">
+          <div className="scroll-region sticky top-6 max-h-[calc(100vh-3rem)]">
+            <p className="mb-3 type-label">On this page</p>
+            <LessonToc items={activeLesson.toc} />
+          </div>
+        </aside>
       </div>
-    </WorkspacePage>
+    </Page>
   );
 }
 
-function LessonTree() {
+function NavColumn() {
   return (
-    <ModuleSurface className="h-fit p-3 xl:sticky xl:top-6">
-      <h2 className="mb-2 flex items-center gap-2 px-2 type-label">
-        <ListTree className="size-3.5" strokeWidth={1.75} />
-        Lessons
-      </h2>
-      <nav className="grid gap-3">
-        {lessonTree.map((section) => (
-          <div key={section.id}>
-            <p className="px-2 type-caption">{section.title}</p>
-            <ul className="mt-1 grid gap-0.5">
-              {section.lessons.map((l) => (
-                <li key={l.id}>
-                  <button
-                    type="button"
-                    className={cn(
-                      "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-150",
-                      l.status === "active"
-                        ? "bg-elevated text-foreground"
-                        : "text-muted-foreground hover:bg-elevated hover:text-foreground",
-                    )}
-                  >
-                    {l.status === "done" ? (
-                      <Check className="size-3.5 shrink-0 text-primary" strokeWidth={2} />
-                    ) : l.status === "active" ? (
-                      <Play className="size-3.5 shrink-0 text-accent" strokeWidth={2} />
-                    ) : (
-                      <Circle className="size-3.5 shrink-0 text-border-strong" strokeWidth={2} />
-                    )}
-                    <span className="min-w-0 flex-1 truncate type-nav">{l.title}</span>
-                    <span className="shrink-0 type-cli text-muted-foreground">{l.minutes}m</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+    <aside className="hidden min-w-0 xl:block">
+      <div className="scroll-region sticky top-6 max-h-[calc(100vh-3rem)] pr-2">
+        <p className="mb-3 flex items-center gap-1.5 type-label">
+          <ListTree className="size-3.5" strokeWidth={1.75} />
+          Lessons
+        </p>
+        <LessonNav activeId={activeLesson.id} />
+      </div>
+    </aside>
+  );
+}
+
+function MobileToc() {
+  return (
+    <div className="mb-8 flex items-center gap-2 xl:hidden">
+      <Sheet>
+        <SheetTrigger asChild>
+          <button
+            type="button"
+            className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-surface px-3 type-button text-foreground transition-colors duration-150 hover:border-border-strong hover:bg-elevated"
+          >
+            <ListTree className="size-4" strokeWidth={1.75} />
+            Lessons
+          </button>
+        </SheetTrigger>
+        <SheetContent side="left" className="scroll-region overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Lessons</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4">
+            <LessonNav activeId={activeLesson.id} />
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <details className="ml-auto min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2">
+        <summary className="cursor-pointer type-nav text-foreground">On this page</summary>
+        <div className="mt-3">
+          <LessonToc items={activeLesson.toc} />
+        </div>
+      </details>
+    </div>
+  );
+}
+
+function Doc() {
+  return (
+    <div className="prose-measure">
+      <p className="type-cli text-primary">{activeLesson.track}</p>
+      <h1 className="mt-2 type-display text-foreground">{activeLesson.title}</h1>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <span className="type-caption">{activeLesson.chapter}</span>
+        <span aria-hidden className="h-3 w-px bg-border-strong" />
+        <span className="inline-flex items-center gap-1.5 type-caption">
+          <Clock className="size-3.5" strokeWidth={1.75} />
+          {activeLesson.readMinutes} min read
+        </span>
+      </div>
+      <div className="mt-5 flex items-center gap-3">
+        <ProgressBar value={activeLesson.progress} className="max-w-xs" />
+        <span className="type-cli text-muted-foreground">{activeLesson.progress}%</span>
+      </div>
+
+      <p className="mt-8 type-prose text-foreground">{activeLesson.objective}</p>
+
+      <Heading id="why">Why streaming changes the transport</Heading>
+      <p className="mt-4 type-prose">
+        A unary completion is a single response: the server generates 400 tokens, then writes them.
+        Perceived latency is the full generation time — three to eight seconds. Streaming splits that
+        into two independent budgets: time to first token (<code className="type-code">TTFT</code>) and
+        time per output token (<code className="type-code">TPOT</code>). The user judges the first, your
+        GPU bill is set by the second.
+      </p>
+      <p className="mt-4 type-prose">
+        The catch is that every layer between the decoder and the browser was built to buffer.
+        Compression middleware wants a full block. nginx wants a full proxy buffer. Frameworks want a{" "}
+        <code className="type-code">Content-Length</code>. Streaming is mostly the work of switching all
+        of that off.
+      </p>
+
+      <SubHeading>Latency model</SubHeading>
+      <pre className="mt-3 overflow-x-auto type-code text-muted-foreground">{lessonMath}</pre>
+
+      <Heading id="architecture">Request path architecture</Heading>
+      <p className="mt-4 type-prose">
+        Each hop can hold your tokens. Prove where they stop by curling the origin with{" "}
+        <code className="type-code">-N</code> and then walking outward one hop at a time.
+      </p>
+      <ArchDiagram stages={activeLesson.pipeline} />
+
+      <Heading id="implementation">Server implementation</Heading>
+      <p className="mt-4 type-prose">
+        The handler below opens the stream immediately with a comment frame so proxies commit headers
+        before the first token is ready, then disables every buffering layer explicitly.
+      </p>
+      <div className="mt-5">
+        <CodeBlock code={lessonServerCode} language="python" filename="app/stream.py" />
+      </div>
+
+      <div className="mt-6 grid gap-5">
+        {lessonCallouts.map((c) => (
+          <Callout key={c.id} kind={c.kind === "mistake" ? "warning" : "info"} title={c.title}>
+            {c.body}
+          </Callout>
+        ))}
+      </div>
+
+      <Heading id="check">Check your understanding</Heading>
+      <div className="mt-5">
+        <CheckpointQuiz />
+      </div>
+
+      <Heading id="pitfalls">Common mistakes</Heading>
+      <ol className="mt-4 grid gap-3">
+        {[
+          "Adding a response-level gzip middleware globally and forgetting event-stream routes.",
+          "Computing token counts by draining the generator before returning it.",
+          "Relying on the client to detect a dead stream instead of sending heartbeats.",
+          "Load-testing with a client that reads the whole body — it hides all buffering bugs.",
+        ].map((m, i) => (
+          <li key={m} className="flex gap-3 type-prose">
+            <span className="type-cli text-muted-foreground">{i + 1}</span>
+            <span>{m}</span>
+          </li>
+        ))}
+      </ol>
+
+      <Heading id="performance">Performance notes</Heading>
+      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+        {lessonPerformance.map((p) => (
+          <div key={p.label} className="border-b border-border pb-3">
+            <dt className="type-caption">{p.label}</dt>
+            <dd className="mt-0.5 type-cli text-[15px] text-foreground">{p.value}</dd>
+            <dd className="mt-1 type-caption">{p.note}</dd>
           </div>
         ))}
-      </nav>
-    </ModuleSurface>
+      </dl>
+
+      <Heading id="summary">Summary</Heading>
+      <p className="mt-4 type-prose">
+        Streaming is a transport problem, not a model problem: open the connection early, disable
+        every intermediate buffer, and measure TTFT from the client. Everything else — batching,
+        speculative decoding, KV layout — only changes TPOT.
+      </p>
+
+      <PrevNextFooter />
+    </div>
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Heading({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="mt-10 scroll-mt-20">
-      <h2 className="type-title text-foreground">{title}</h2>
-      <div className="mt-3">{children}</div>
-    </section>
+    <h2 id={id} className="mt-12 scroll-mt-20 type-h2 text-foreground">
+      {children}
+    </h2>
   );
 }
 
-function Callout({
-  kind,
-  title,
-  body,
-}: {
-  kind: "best-practice" | "mistake" | "tip";
-  title: string;
-  body: string;
-}) {
-  const [open, setOpen] = useState(kind === "best-practice");
-  const meta = {
-    "best-practice": { icon: ShieldCheck, tone: "text-primary", label: "Best practice" },
-    mistake: { icon: TriangleAlert, tone: "text-warning", label: "Common mistake" },
-    tip: { icon: Lightbulb, tone: "text-accent", label: "Engineering tip" },
-  }[kind];
-  const Icon = meta.icon;
+function SubHeading({ children }: { children: React.ReactNode }) {
+  return <h3 className="mt-6 type-h3 text-foreground">{children}</h3>;
+}
 
+function PrevNextFooter() {
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-surface">
+    <nav className="mt-16 grid grid-cols-2 gap-4 border-t border-border pt-6">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors duration-150 hover:bg-elevated"
+        className="flex min-w-0 flex-col items-start gap-1 rounded-control px-3 py-2 text-left transition-colors duration-150 hover:bg-elevated"
       >
-        <Icon className={cn("size-4 shrink-0", meta.tone)} strokeWidth={1.9} />
-        <span className="min-w-0 flex-1">
-          <span className="block type-caption">{meta.label}</span>
-          <span className="block type-nav text-foreground">{title}</span>
+        <span className="inline-flex items-center gap-1.5 type-caption">
+          <ArrowLeft className="size-3.5" strokeWidth={1.9} />
+          Previous
         </span>
-        <ChevronRight
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-150",
-            open && "rotate-90",
-          )}
-          strokeWidth={2}
-        />
+        <span className="truncate type-nav text-foreground">HTTP/2 vs gRPC streaming</span>
       </button>
-      {open && <p className="border-t border-border px-4 py-3 type-body">{body}</p>}
-    </div>
-  );
-}
-
-function Question({ q }: { q: (typeof lessonQuestions)[number] }) {
-  const [picked, setPicked] = useState<number | null>(null);
-
-  return (
-    <div className="rounded-card border border-border bg-surface p-4">
-      <p className="type-body text-foreground">{q.prompt}</p>
-      <div className="mt-3 grid gap-1.5">
-        {q.options.map((o, i) => {
-          const state = picked === null ? "idle" : i === q.answer ? "correct" : picked === i ? "wrong" : "idle";
-          return (
-            <button
-              key={o}
-              type="button"
-              onClick={() => setPicked(i)}
-              className={cn(
-                "flex items-center gap-2 rounded-control border px-3 py-2 text-left type-nav transition-colors duration-150",
-                state === "idle" && "border-border hover:border-border-strong hover:bg-elevated",
-                state === "correct" && "border-primary/50 bg-primary/10 text-primary",
-                state === "wrong" && "border-danger/50 bg-danger/10 text-danger",
-              )}
-            >
-              <span className="type-cli text-muted-foreground">{String.fromCharCode(65 + i)}</span>
-              {o}
-            </button>
-          );
-        })}
-      </div>
-      {picked !== null && (
-        <p className="mt-3 flex gap-2 type-caption">
-          <Gauge className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} />
-          {q.explanation}
-        </p>
-      )}
-      {picked === null && (
-        <p className="mt-3">
-          <StatusChip>select an answer</StatusChip>
-        </p>
-      )}
-    </div>
+      <button
+        type="button"
+        className="flex min-w-0 flex-col items-end gap-1 rounded-control px-3 py-2 text-right transition-colors duration-150 hover:bg-elevated"
+      >
+        <span className="inline-flex items-center gap-1.5 type-caption">
+          Next
+          <ArrowRight className="size-3.5" strokeWidth={1.9} />
+        </span>
+        <span className="truncate type-nav text-foreground">Load balancing model replicas</span>
+      </button>
+    </nav>
   );
 }

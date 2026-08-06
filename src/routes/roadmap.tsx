@@ -1,48 +1,36 @@
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useRef, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import {
-  ArrowRight,
-  Check,
+  BookOpen,
   Clock,
   FlaskConical,
   Hammer,
-  Lock,
   Microscope,
-  Play,
-  TerminalSquare,
   Target,
-  BookOpen,
+  TerminalSquare,
 } from "lucide-react";
-import { WorkspacePage, WorkspaceHeader } from "@/components/workspace/workspace-page";
-import { ModuleSurface } from "@/components/workspace/module";
-import {
-  Difficulty,
-  ProgressBar,
-  Ring,
-  RailSection,
-  SideRail,
-  StatusChip,
-  buttonPrimary,
-} from "@/components/common/primitives";
-import { roadmapNodes, weeklyGoal, type RoadmapNode } from "@/lib/content/roadmap";
+import { Page, PageHeader, Section, SplitLayout, Stack } from "@/components/layout/page";
+import { Difficulty, ProgressBar, StatusChip } from "@/components/common/primitives";
+import { GraphCanvas } from "@/components/roadmap/graph-canvas";
+import { layoutGraph } from "@/components/roadmap/graph";
+import { roadmapNodes, type RoadmapNode } from "@/lib/content/roadmap";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/roadmap")({
   head: () => ({
     meta: [
-      { title: "Roadmap — Engineering dependency graph" },
+      { title: "Roadmap — dependency graph · Open Engineering Hub" },
       {
         name: "description",
         content:
-          "An interactive dependency graph from computer architecture to inference engineering, with completion, prerequisites and estimated hours per node.",
+          "An interactive dependency graph from computer architecture to inference engineering — nodes unlock as prerequisites are completed.",
       },
-      { property: "og:title", content: "Roadmap — Engineering dependency graph" },
+      { property: "og:title", content: "Roadmap — dependency graph" },
       {
         property: "og:description",
-        content: "Trace the path from architecture and Linux to Kubernetes, LLM serving and inference engineering.",
+        content: "Trace prerequisites across architecture, Linux, networking, Kubernetes and LLM serving.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: RoadmapPage,
@@ -58,163 +46,134 @@ const statusTone = {
 function RoadmapPage() {
   const [selectedId, setSelectedId] = useState("networking");
   const selected = roadmapNodes.find((n) => n.id === selectedId) ?? roadmapNodes[0]!;
+  const layout = useMemo(() => layoutGraph(roadmapNodes), []);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
   const overall = Math.round(
     roadmapNodes.reduce((a, n) => a + n.completion, 0) / roadmapNodes.length,
   );
+  const remainingHours = roadmapNodes
+    .filter((n) => n.status !== "completed")
+    .reduce((a, n) => a + n.hours, 0);
+
+  function moveSelection(dx: number, dy: number) {
+    const current = layout.byId.get(selected.id);
+    if (!current) return;
+    const targetDepth = current.depth + dx;
+    const layer = layout.layers[targetDepth];
+    if (!layer || layer.length === 0) return;
+    const targetIndex = Math.max(0, Math.min(layer.length - 1, current.index + (dx === 0 ? dy : 0)));
+    const next = layer[targetIndex];
+    if (next) setSelectedId(next.node.id);
+  }
 
   return (
-    <WorkspacePage className="max-w-7xl">
-      <WorkspaceHeader
+    <Page measure="wide">
+      <PageHeader
         eyebrow="Engineering paths"
         title="Roadmap"
-        description="Every concept is a node. Nodes unlock when their prerequisites are built, not when they are read."
-        actions={
-          <Link to="/labs" className={buttonPrimary}>
-            Continue path
-            <ArrowRight className="size-4" strokeWidth={2} />
-          </Link>
+        description="Every concept is a node in a dependency graph. Select a node, or use the arrow keys to move through prerequisites."
+        meta={
+          <>
+            <span className="type-caption">
+              <span className="type-cli text-foreground">{overall}%</span> overall completion
+            </span>
+            <span className="type-caption">
+              <span className="type-cli text-foreground">{remainingHours}h</span> remaining
+            </span>
+            <span className="type-caption">
+              <span className="type-cli text-foreground">{roadmapNodes.length}</span> nodes
+            </span>
+          </>
         }
       />
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,300px)_minmax(0,1fr)_minmax(0,260px)]">
-        <ModuleSurface className="grid-field p-4">
-          <ol className="relative flex flex-col gap-1">
-            <span aria-hidden className="absolute bottom-6 left-[17px] top-6 w-px bg-border-strong/60" />
-            {roadmapNodes.map((node) => (
-              <li key={node.id} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(node.id)}
-                  aria-current={node.id === selectedId}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-control border px-2 py-2 text-left transition-[transform,border-color,background-color] duration-[170ms] ease-[var(--ease-standard)] hover:-translate-y-px",
-                    node.id === selectedId
-                      ? "border-primary/50 bg-elevated"
-                      : "border-transparent hover:border-border",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "relative z-10 inline-flex size-[27px] shrink-0 items-center justify-center rounded-full border bg-background",
-                      node.status === "active" && "border-accent text-accent",
-                      node.status === "completed" && "border-border-strong text-primary",
-                      node.status === "available" && "border-border-strong text-info",
-                      node.status === "locked" && "border-border text-muted-foreground",
-                    )}
-                  >
-                    {node.status === "completed" ? (
-                      <Check className="size-3.5" strokeWidth={2} />
-                    ) : node.status === "locked" ? (
-                      <Lock className="size-3.5" strokeWidth={2} />
-                    ) : (
-                      <Play className="size-3.5" strokeWidth={2} />
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate type-nav text-foreground">{node.title}</span>
-                    <span className="mt-1 flex items-center gap-2">
-                      <ProgressBar value={node.completion} className="max-w-24" />
-                      <span className="type-cli text-muted-foreground">{node.completion}%</span>
-                    </span>
-                  </span>
-                  <span className="shrink-0 type-cli text-muted-foreground">{node.hours}h</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </ModuleSurface>
+      <Stack gap="section" className="mt-8">
+        <div
+          ref={wrapRef}
+          role="grid"
+          aria-label="Roadmap graph, use arrow keys to navigate nodes"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              moveSelection(1, 0);
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              moveSelection(-1, 0);
+            } else if (e.key === "ArrowDown") {
+              e.preventDefault();
+              moveSelection(0, 1);
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              moveSelection(0, -1);
+            }
+          }}
+          className="outline-none"
+        >
+          <GraphCanvas nodes={roadmapNodes} selectedId={selectedId} onSelect={setSelectedId} />
+        </div>
 
-        <NodeDetail node={selected} />
+        <SplitLayout asideWidth="320px" aside={<NodeRail node={selected} />}>
+          <NodeDetail node={selected} />
+        </SplitLayout>
+      </Stack>
+    </Page>
+  );
+}
 
-        <SideRail className="h-fit xl:sticky xl:top-6">
-          <RailSection label="Path completion">
-            <div className="flex items-center gap-3">
-              <Ring value={overall} />
-              <div className="min-w-0">
-                <p className="type-cli text-foreground">{overall}% of 8 nodes</p>
-                <p className="type-caption">168 h estimated remaining</p>
-              </div>
-            </div>
-          </RailSection>
-
-          <RailSection label="Current location">
-            <div className="rounded-control border border-border bg-elevated px-3 py-2">
-              <p className="type-nav text-foreground">Networking</p>
-              <p className="mt-0.5 type-caption">Chapter 3 · Streaming tokens over SSE</p>
-            </div>
-          </RailSection>
-
-          <RailSection label="Mini graph">
-            <div aria-hidden className="grid gap-1">
-              {roadmapNodes.map((n) => (
-                <div key={n.id} className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      n.status === "completed" && "bg-primary",
-                      n.status === "active" && "bg-accent",
-                      n.status === "available" && "bg-info",
-                      n.status === "locked" && "bg-border-strong",
-                    )}
-                  />
-                  <ProgressBar value={n.completion} tone={n.status === "active" ? "accent" : "primary"} />
-                </div>
-              ))}
-            </div>
-          </RailSection>
-
-          <RailSection label="Weekly goal">
-            <p className="type-nav text-foreground">{weeklyGoal.label}</p>
-            <p className="mt-1 type-caption">
-              {weeklyGoal.done}/{weeklyGoal.total} tasks · {weeklyGoal.hoursLogged}h of{" "}
-              {weeklyGoal.hoursTarget}h
-            </p>
-            <ProgressBar
-              className="mt-2"
-              value={(weeklyGoal.hoursLogged / weeklyGoal.hoursTarget) * 100}
-            />
-          </RailSection>
-        </SideRail>
-      </div>
-    </WorkspacePage>
+function NodeRail({ node }: { node: RoadmapNode }) {
+  return (
+    <div className="lg:sticky lg:top-6">
+      <Section title="Selected node">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusChip tone={statusTone[node.status]}>{node.status}</StatusChip>
+          <Difficulty level={node.difficulty} />
+        </div>
+        <h3 className="mt-3 type-title text-foreground">{node.title}</h3>
+        <p className="mt-2 type-body text-muted-foreground">{node.summary}</p>
+        <div className="mt-4 flex items-center gap-3">
+          <ProgressBar value={node.completion} className="max-w-[160px]" />
+          <span className="type-cli text-muted-foreground">{node.completion}%</span>
+        </div>
+        <dl className="mt-4 grid gap-2 border-t border-border pt-3">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="type-caption">Estimated hours</dt>
+            <dd className="type-cli text-foreground">{node.hours}h</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="type-caption">Prerequisites</dt>
+            <dd className="type-cli text-foreground">
+              {node.prerequisites.length ? node.prerequisites.join(", ") : "none"}
+            </dd>
+          </div>
+        </dl>
+      </Section>
+    </div>
   );
 }
 
 function NodeDetail({ node }: { node: RoadmapNode }) {
   return (
-    <ModuleSurface className="surface-sheen min-w-0 overflow-hidden">
-      <div className="border-b border-border p-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusChip tone={statusTone[node.status]}>{node.status}</StatusChip>
-          <Difficulty level={node.difficulty} />
-          <span className="inline-flex items-center gap-1.5 type-cli text-muted-foreground">
-            <Clock className="size-3.5" strokeWidth={1.75} />
-            {node.hours} h
-          </span>
-          <span className="type-cli text-muted-foreground">
-            prereq:{" "}
-            {node.prerequisites.length
-              ? node.prerequisites.map((p) => p.replace(/-/g, " ")).join(", ")
-              : "none"}
-          </span>
-        </div>
-        <h2 className="mt-3 type-heading text-foreground">{node.title}</h2>
-        <p className="mt-2 max-w-2xl type-body">{node.summary}</p>
-        <div className="mt-4 flex items-center gap-3">
-          <ProgressBar value={node.completion} className="max-w-sm" />
-          <span className="type-cli text-muted-foreground">{node.completion}%</span>
-        </div>
+    <Stack gap="block">
+      <div className="flex flex-wrap items-center gap-3 border-b border-border pb-3">
+        <StatusChip tone={statusTone[node.status]}>{node.status}</StatusChip>
+        <Difficulty level={node.difficulty} />
+        <span className="inline-flex items-center gap-1.5 type-cli text-muted-foreground">
+          <Clock className="size-3.5" strokeWidth={1.75} />
+          {node.hours} h
+        </span>
       </div>
 
-      <div className="grid gap-6 p-6 md:grid-cols-2">
-        <DetailList icon={BookOpen} label="Required lessons" items={node.lessons} to="/lessons" />
-        <DetailList icon={FlaskConical} label="Labs" items={node.labs} to="/labs" />
-        <DetailList icon={Hammer} label="Projects" items={node.projects} to="/projects" />
-        <DetailList icon={Microscope} label="Research papers" items={node.papers} to="/research" />
+      <div className="grid gap-8 sm:grid-cols-2">
+        <DetailList icon={BookOpen} label="Lessons" items={node.lessons} />
+        <DetailList icon={FlaskConical} label="Labs" items={node.labs} />
+        <DetailList icon={Hammer} label="Projects" items={node.projects} />
+        <DetailList icon={Microscope} label="Research papers" items={node.papers} />
         <DetailList icon={TerminalSquare} label="Terminal exercises" items={node.terminal} mono />
-        <DetailList icon={Target} label="Expected outcomes" items={node.outcomes} />
+        <DetailList icon={Target} label="Outcomes" items={node.outcomes} />
       </div>
-    </ModuleSurface>
+    </Stack>
   );
 }
 
@@ -223,13 +182,11 @@ function DetailList({
   label,
   items,
   mono,
-  to,
 }: {
   icon: typeof BookOpen;
   label: string;
   items: string[];
-  mono?: boolean;
-  to?: string;
+  mono?: boolean | undefined;
 }) {
   return (
     <section className="min-w-0">
@@ -237,27 +194,18 @@ function DetailList({
         <Icon className="size-3.5" strokeWidth={1.75} />
         {label}
       </h3>
-      <ul className="grid gap-1.5">
-        {items.map((item) => {
-          const content = (
-            <span className={cn("min-w-0 flex-1", mono ? "type-cli" : "type-body")}>{item}</span>
-          );
-          return (
-            <li
-              key={item}
-              className="flex items-start gap-2 rounded-control border border-border bg-background/40 px-3 py-2 transition-colors duration-150 hover:border-border-strong hover:bg-elevated"
-            >
-              <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-border-strong" />
-              {to ? (
-                <Link to={to} className="min-w-0 flex-1">
-                  {content}
-                </Link>
-              ) : (
-                content
-              )}
-            </li>
-          );
-        })}
+      <ul>
+        {items.map((item) => (
+          <li
+            key={item}
+            className={cn(
+              "border-b border-border py-2 first:pt-0 last:border-b-0",
+              mono ? "type-cli text-muted-foreground" : "type-body",
+            )}
+          >
+            {item}
+          </li>
+        ))}
       </ul>
     </section>
   );
