@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TopNav } from "@/components/shell/top-nav";
 import { LeftSidebar } from "@/components/shell/left-sidebar";
@@ -7,6 +8,10 @@ import { TerminalPanel } from "@/components/shell/terminal-panel";
 import { CommandPalette } from "@/components/shell/command-palette";
 import { useAppStore } from "@/store/app-store";
 import { useTheme } from "@/hooks/use-theme";
+
+/** Routes that own their own inspector and bottom dock. */
+const SELF_PANELLED = ["/lessons"];
+
 
 /**
  * The permanent application shell.
