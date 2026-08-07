@@ -499,7 +499,35 @@
   font-weight: 600;
 }
 
+/* Lesson workspace reading scale — documentation-grade hierarchy. */
+@utility type-doc-title {
+  font-size: clamp(30px, 3.2vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  font-weight: 640;
+}
+@utility type-doc-h2 {
+  font-size: clamp(21px, 1.7vw, 26px);
+  line-height: 1.25;
+  letter-spacing: -0.024em;
+  font-weight: 600;
+}
+@utility type-doc-h3 {
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.016em;
+  font-weight: 600;
+}
+@utility type-doc-body {
+  font-size: 16px;
+  line-height: 28px;
+  letter-spacing: -0.004em;
+  font-weight: 420;
+  color: color-mix(in oklab, var(--color-foreground) 84%, transparent);
+}
+
 /* Long-form reading: 66–75 characters, generous leading. */
+
 @utility prose-measure {
   max-width: 68ch;
 }
