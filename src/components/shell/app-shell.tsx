@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TopNav } from "@/components/shell/top-nav";
 import { LeftSidebar } from "@/components/shell/left-sidebar";
@@ -8,12 +9,18 @@ import { CommandPalette } from "@/components/shell/command-palette";
 import { useAppStore } from "@/store/app-store";
 import { useTheme } from "@/hooks/use-theme";
 
+/** Routes that own their own inspector and bottom dock. */
+const SELF_PANELLED = ["/lessons"];
+
+
 /**
  * The permanent application shell.
  * Top nav · left sidebar · main workspace · right context · bottom terminal.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   useTheme();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const selfPanelled = SELF_PANELLED.some((p) => pathname.startsWith(p));
 
   useEffect(() => {
     void useAppStore.persist.rehydrate();
@@ -42,12 +49,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               {children}
             </main>
 
-            <TerminalPanel />
+            {!selfPanelled && <TerminalPanel />}
           </div>
 
-          <ContextPanel />
+          {!selfPanelled && <ContextPanel />}
         </div>
       </div>
+
 
       <CommandPalette />
     </TooltipProvider>
