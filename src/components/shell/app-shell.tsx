@@ -19,6 +19,8 @@ const SELF_PANELLED = ["/lessons"];
  */
 export function AppShell({ children }: { children: ReactNode }) {
   useTheme();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const selfPanelled = SELF_PANELLED.some((p) => pathname.startsWith(p));
 
   useEffect(() => {
     void useAppStore.persist.rehydrate();
@@ -47,12 +49,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               {children}
             </main>
 
-            <TerminalPanel />
+            {!selfPanelled && <TerminalPanel />}
           </div>
 
-          <ContextPanel />
+          {!selfPanelled && <ContextPanel />}
         </div>
       </div>
+
 
       <CommandPalette />
     </TooltipProvider>
