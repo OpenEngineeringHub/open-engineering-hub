@@ -149,7 +149,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
           setJustCompleted(id);
           window.setTimeout(() => setJustCompleted((c) => (c === id ? null : c)), 900);
         }
-        return { ...t, done, children: t.children?.map((c) => ({ ...c, done })) };
+        return { ...t, done, ...(t.children ? { children: t.children.map((c) => ({ ...c, done })) } : {}) };
       }),
     );
   }, []);
