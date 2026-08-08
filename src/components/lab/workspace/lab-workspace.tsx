@@ -241,7 +241,7 @@ function LabFrame() {
       </Sheet>
 
       <Sheet
-        open={layout.inspector && typeof window !== "undefined"}
+        open={isMobile && layout.inspector}
         onOpenChange={(o) => setLayout({ inspector: o })}
       >
         <SheetContent side="bottom" className="h-[72vh] p-0 lg:hidden">
@@ -254,7 +254,7 @@ function LabFrame() {
         </SheetContent>
       </Sheet>
 
-      <Sheet open={layout.assistant} onOpenChange={(o) => setLayout({ assistant: o })}>
+      <Sheet open={isMobile && layout.assistant} onOpenChange={(o) => setLayout({ assistant: o })}>
         <SheetContent side="bottom" className="h-[75vh] p-0 xl:hidden">
           <SheetHeader className="sr-only">
             <SheetTitle>Assistant</SheetTitle>
