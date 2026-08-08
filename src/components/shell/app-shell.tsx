@@ -10,7 +10,7 @@ import { useAppStore } from "@/store/app-store";
 import { useTheme } from "@/hooks/use-theme";
 
 /** Routes that own their own inspector and bottom dock. */
-const SELF_PANELLED = ["/lessons"];
+const SELF_PANELLED = ["/lessons", "/labs"];
 
 
 /**
