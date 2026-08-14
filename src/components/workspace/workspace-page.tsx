@@ -33,24 +33,11 @@ export function WorkspaceHeader({
   description?: string;
   actions?: ReactNode;
 }) {
-  return (
-    <PageHeader
-      eyebrow={eyebrow}
-      title={title}
-      description={description}
-      actions={actions}
-    />
-  );
+  return <PageHeader eyebrow={eyebrow} title={title} description={description} actions={actions} />;
 }
 
 /** Neutral surface used by page sections that genuinely group content. */
-export function Panel({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <section
       className={cn(

@@ -28,7 +28,8 @@ export const Route = createFileRoute("/roadmap")({
       { property: "og:title", content: "Roadmap — dependency graph" },
       {
         property: "og:description",
-        content: "Trace prerequisites across architecture, Linux, networking, Kubernetes and LLM serving.",
+        content:
+          "Trace prerequisites across architecture, Linux, networking, Kubernetes and LLM serving.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -62,7 +63,10 @@ function RoadmapPage() {
     const targetDepth = current.depth + dx;
     const layer = layout.layers[targetDepth];
     if (!layer || layer.length === 0) return;
-    const targetIndex = Math.max(0, Math.min(layer.length - 1, current.index + (dx === 0 ? dy : 0)));
+    const targetIndex = Math.max(
+      0,
+      Math.min(layer.length - 1, current.index + (dx === 0 ? dy : 0)),
+    );
     const next = layer[targetIndex];
     if (next) setSelectedId(next.node.id);
   }

@@ -50,8 +50,7 @@ export const papers: Paper[] = [
       "Copy-on-write blocks let sampled sequences share their prompt prefix",
       "Preemption becomes cheap: evict blocks, recompute or swap",
     ],
-    math:
-      "kv_bytes_per_token = 2 · L · H_kv · d_head · dtype\nblocks_needed = ceil(seq_len / block_size)\nwaste ≈ block_size / 2 tokens per sequence",
+    math: "kv_bytes_per_token = 2 · L · H_kv · d_head · dtype\nblocks_needed = ceil(seq_len / block_size)\nwaste ≈ block_size / 2 tokens per sequence",
     implementation: [
       "Block size 16 is the sweet spot: smaller raises index overhead, larger reintroduces waste.",
       "The attention kernel must gather K/V through the block table — this is why vLLM ships a custom kernel.",
@@ -69,8 +68,8 @@ export const papers: Paper[] = [
     repos: [{ label: "vllm-project/vllm", url: "https://github.com/vllm-project/vllm" }],
     relatedProjects: ["kv-cache-explorer", "latency-aware-router"],
     highlights: [
-      "\"Existing systems waste 60%–80% of memory due to fragmentation and over-reservation.\"",
-      "\"PagedAttention achieves near-zero waste in KV cache memory.\"",
+      '"Existing systems waste 60%–80% of memory due to fragmentation and over-reservation."',
+      '"PagedAttention achieves near-zero waste in KV cache memory."',
     ],
     notes:
       "Directly applicable to the KV sizing lab: block count, not GB, is the number to watch in the vLLM startup log.",
@@ -93,8 +92,7 @@ export const papers: Paper[] = [
       "Parallelise over sequence length, not just batch and heads",
       "Split work across warps to avoid shared-memory round trips",
     ],
-    math:
-      "O = softmax(QKᵀ / √d) V\nonline softmax: m_i = max(m_{i-1}, rowmax(S_i)),  ℓ_i = e^{m_{i-1}-m_i} ℓ_{i-1} + rowsum(e^{S_i-m_i})",
+    math: "O = softmax(QKᵀ / √d) V\nonline softmax: m_i = max(m_{i-1}, rowmax(S_i)),  ℓ_i = e^{m_{i-1}-m_i} ℓ_{i-1} + rowsum(e^{S_i-m_i})",
     implementation: [
       "Keep the running max and sum in registers; never materialise the S matrix.",
       "Causal masking should skip whole blocks, not mask element-wise.",
@@ -104,10 +102,15 @@ export const papers: Paper[] = [
       "Prefill becomes compute bound again, shifting the bottleneck to decode",
       "Long-context serving costs scale linearly in memory, quadratically in prefill time",
     ],
-    references: ["Self-attention Does Not Need O(n²) Memory (2021)", "Online normalizer calculation for softmax (2018)"],
-    repos: [{ label: "Dao-AILab/flash-attention", url: "https://github.com/Dao-AILab/flash-attention" }],
+    references: [
+      "Self-attention Does Not Need O(n²) Memory (2021)",
+      "Online normalizer calculation for softmax (2018)",
+    ],
+    repos: [
+      { label: "Dao-AILab/flash-attention", url: "https://github.com/Dao-AILab/flash-attention" },
+    ],
     relatedProjects: ["fused-attention-kernel"],
-    highlights: ["\"Reaching 50-73% of the theoretical maximum FLOPs/s on A100.\""],
+    highlights: ['"Reaching 50-73% of the theoretical maximum FLOPs/s on A100."'],
     notes: "Read alongside the Nsight profiling lab — the occupancy story is the whole point.",
   },
   {
@@ -139,9 +142,11 @@ export const papers: Paper[] = [
       "Two models in memory shrinks the KV budget — plan capacity together",
     ],
     references: ["Blockwise Parallel Decoding (2018)", "Medusa: Multiple Decoding Heads (2024)"],
-    repos: [{ label: "vllm-project/vllm — spec decode", url: "https://github.com/vllm-project/vllm" }],
+    repos: [
+      { label: "vllm-project/vllm — spec decode", url: "https://github.com/vllm-project/vllm" },
+    ],
     relatedProjects: ["latency-aware-router"],
-    highlights: ["\"2X-3X faster inference without any change to the outputs.\""],
+    highlights: ['"2X-3X faster inference without any change to the outputs."'],
     notes: "Blocked on the speculative decoding lab; needs a GPU with room for both models.",
   },
   {
@@ -167,11 +172,14 @@ export const papers: Paper[] = [
       "Enable with `sysctl net.ipv4.tcp_congestion_control=bbr` plus fq qdisc.",
       "Measure with netem-injected loss before and after — the difference shows up at p99, not p50.",
     ],
-    implications: ["Token streams over lossy mobile links stay smooth", "Edge proxies benefit more than intra-cluster hops"],
+    implications: [
+      "Token streams over lossy mobile links stay smooth",
+      "Edge proxies benefit more than intra-cluster hops",
+    ],
     references: ["CoDel: Controlling Queue Delay (2012)"],
     repos: [{ label: "google/bbr", url: "https://github.com/google/bbr" }],
     relatedProjects: ["latency-aware-router"],
-    highlights: ["\"Queues are for absorbing bursts, not for holding data.\""],
+    highlights: ['"Queues are for absorbing bursts, not for holding data."'],
     notes: "Pairs with the bufferbloat lesson in Networking chapter 3.",
   },
   {
@@ -197,11 +205,14 @@ export const papers: Paper[] = [
       "Map to Kubernetes: priority classes, requests vs limits, PodDisruptionBudgets.",
       "GPU workloads cannot be overcommitted the way CPU can — reservations are hard.",
     ],
-    implications: ["GPU inference should hold guaranteed QoS", "Batch fine-tuning belongs in a reclaimable tier"],
+    implications: [
+      "GPU inference should hold guaranteed QoS",
+      "Batch fine-tuning belongs in a reclaimable tier",
+    ],
     references: ["Omega: flexible, scalable schedulers (EuroSys'13)"],
     repos: [{ label: "kubernetes/kubernetes", url: "https://github.com/kubernetes/kubernetes" }],
     relatedProjects: [],
-    highlights: ["\"Everything fails all the time; the system must expect it.\""],
+    highlights: ['"Everything fails all the time; the system must expect it."'],
     notes: "Background reading before the Kubernetes GPU scheduling node unlocks.",
   },
 ];

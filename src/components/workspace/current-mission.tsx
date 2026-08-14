@@ -42,7 +42,11 @@ export function CurrentMission() {
           <p className="mt-2 max-w-xl type-body">{m.objective}</p>
 
           <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-3">
-            <Fact icon={Signal} label="Progress" value={`${progress}% · ${m.step}/${m.totalSteps}`} />
+            <Fact
+              icon={Signal}
+              label="Progress"
+              value={`${progress}% · ${m.step}/${m.totalSteps}`}
+            />
             <Fact
               label="Difficulty"
               value={"★".repeat(m.difficulty) + "☆".repeat(5 - m.difficulty)}

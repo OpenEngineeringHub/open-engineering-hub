@@ -46,8 +46,16 @@ llm = LLM(
     enable_prefix_caching=True,
 )`,
     diagnostics: [
-      { line: 12, level: "warn", message: "0.90 leaves 4 GiB unusable after the activation reserve — try 0.94." },
-      { line: 13, level: "error", message: "max_model_len 2048 x 128 seqs needs 32 GiB of cache; only 24 GiB free." },
+      {
+        line: 12,
+        level: "warn",
+        message: "0.90 leaves 4 GiB unusable after the activation reserve — try 0.94.",
+      },
+      {
+        line: 13,
+        level: "error",
+        message: "max_model_len 2048 x 128 seqs needs 32 GiB of cache; only 24 GiB free.",
+      },
     ],
     inline: [
       { line: 8, result: "131072  # 128 KiB / token" },
@@ -160,8 +168,11 @@ export const labTasks: LabTask[] = [
     expected: "layers=32, kv_heads=8, head_dim=128, dtype=bf16",
     insight:
       "GQA is a memory decision before it is a quality decision: 32 query heads sharing 8 KV heads cuts the cache 4x.",
-    mistakes: ["Using num_attention_heads (32) instead of num_key_value_heads (8) — inflates the cache 4x."],
-    optimization: "Record head_dim explicitly; some configs omit it and it must be derived as hidden_size / heads.",
+    mistakes: [
+      "Using num_attention_heads (32) instead of num_key_value_heads (8) — inflates the cache 4x.",
+    ],
+    optimization:
+      "Record head_dim explicitly; some configs omit it and it must be derived as hidden_size / heads.",
     paper: { title: "GQA: Training Generalized Multi-Query Transformers", ref: "arXiv:2305.13245" },
     production: "vLLM reads exactly these four fields to size its block allocator at startup.",
     children: [
@@ -200,8 +211,12 @@ export const labTasks: LabTask[] = [
       "Raising utilization to 0.98 and OOMing during the first prefill burst.",
       "Leaving max_model_len at the config maximum of 131072.",
     ],
-    optimization: "Switch kv_cache_dtype to fp8 before shortening context — quality cost is lower than truncation.",
-    paper: { title: "Efficient Memory Management for LLM Serving with PagedAttention", ref: "arXiv:2309.06180" },
+    optimization:
+      "Switch kv_cache_dtype to fp8 before shortening context — quality cost is lower than truncation.",
+    paper: {
+      title: "Efficient Memory Management for LLM Serving with PagedAttention",
+      ref: "arXiv:2309.06180",
+    },
     production: "Every vLLM deployment at scale pins this pair per GPU SKU rather than per model.",
     children: [
       { id: "t3a", label: "gpu_memory_utilization tuned", done: false },
@@ -216,10 +231,15 @@ export const labTasks: LabTask[] = [
     difficulty: 3,
     minutes: 10,
     knowledge: ["Async load testing", "TTFT"],
-    description: "Drive 128 concurrent streams at 512 prompt / 1 536 output tokens and record p95 TTFT.",
+    description:
+      "Drive 128 concurrent streams at 512 prompt / 1 536 output tokens and record p95 TTFT.",
     expected: "p95 TTFT < 500 ms, throughput >= 1 900 tok/s",
-    insight: "TTFT degrades non-linearly once the scheduler starts queueing prefills behind decode batches.",
-    mistakes: ["Measuring wall clock instead of first-chunk arrival.", "Running the generator on the same GPU host."],
+    insight:
+      "TTFT degrades non-linearly once the scheduler starts queueing prefills behind decode batches.",
+    mistakes: [
+      "Measuring wall clock instead of first-chunk arrival.",
+      "Running the generator on the same GPU host.",
+    ],
     optimization: "Enable chunked prefill so long prompts do not block the decode loop.",
     production: "Cloudflare Workers AI gates rollout on p95 TTFT, not mean latency.",
   },
@@ -234,7 +254,8 @@ export const labTasks: LabTask[] = [
     expected: "vllm:num_preemptions_total == 0",
     insight: "A single preemption re-runs prefill for that sequence and roughly doubles its TTFT.",
     mistakes: ["Reading the gauge mid-run before the scheduler settles."],
-    optimization: "Alert on preemption rate, not absolute count — it is the earliest capacity signal you have.",
+    optimization:
+      "Alert on preemption rate, not absolute count — it is the earliest capacity signal you have.",
     production: "Preemption rate is a page-worthy SLO at every large inference provider.",
   },
 ];
@@ -276,7 +297,7 @@ export const labValidation: ValidationCheck[] = [
     actual: "1842 blocks (29 472 tokens)",
     reason:
       "gpu_memory_utilization=0.90 leaves 23.1 GiB for cache; 128 x 2 048 tokens needs 32 GiB at fp16.",
-    fix: "Raise utilization to 0.94 and set kv_cache_dtype=\"fp8\", or drop max_model_len to 1 536.",
+    fix: 'Raise utilization to 0.94 and set kv_cache_dtype="fp8", or drop max_model_len to 1 536.',
   },
   {
     id: "v4",
@@ -285,7 +306,8 @@ export const labValidation: ValidationCheck[] = [
     ms: 812,
     expected: "0",
     actual: "14",
-    reason: "The scheduler evicted running sequences to admit new ones once the block pool was exhausted.",
+    reason:
+      "The scheduler evicted running sequences to admit new ones once the block pool was exhausted.",
     fix: "Fix v3 first — preemption is a symptom of the block shortage, not an independent failure.",
   },
   {

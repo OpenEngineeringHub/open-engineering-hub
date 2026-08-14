@@ -14,14 +14,7 @@ export function SystemDiagram({ className }: { className?: string }) {
       className={cn("w-full text-border", className)}
     >
       <defs>
-        <marker
-          id="oeh-arrow"
-          markerWidth="6"
-          markerHeight="6"
-          refX="5"
-          refY="3"
-          orient="auto"
-        >
+        <marker id="oeh-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
           <path d="M0 0.5 5 3 0 5.5Z" fill="currentColor" />
         </marker>
       </defs>

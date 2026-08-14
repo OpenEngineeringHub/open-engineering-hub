@@ -61,9 +61,7 @@ export function Workbench({
   children: ReactNode;
   className?: string | undefined;
 }) {
-  return (
-    <div className={cn("flex h-full min-h-0 w-full flex-col", className)}>{children}</div>
-  );
+  return <div className={cn("flex h-full min-h-0 w-full flex-col", className)}>{children}</div>;
 }
 
 export function Breadcrumbs({ items }: { items: { label: string; to?: string }[] }) {
@@ -129,24 +127,17 @@ export function PageHeader({
         <div className="min-w-0">
           {eyebrow && <p className="mb-2 type-label">{eyebrow}</p>}
           <h1
-            className={cn(
-              "text-foreground",
-              size === "compact" ? "type-heading" : "type-display",
-            )}
+            className={cn("text-foreground", size === "compact" ? "type-heading" : "type-display")}
           >
             {title}
           </h1>
-          {description && (
-            <p className="mt-3 max-w-[68ch] type-subtitle">{description}</p>
-          )}
+          {description && <p className="mt-3 max-w-[68ch] type-subtitle">{description}</p>}
         </div>
         {actions && (
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">{actions}</div>
         )}
       </div>
-      {meta && (
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">{meta}</div>
-      )}
+      {meta && <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">{meta}</div>}
     </header>
   );
 }

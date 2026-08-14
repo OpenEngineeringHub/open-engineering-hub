@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
-@source "../src";
 @import "tw-animate-css";
+@source "../src";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -96,8 +96,7 @@
 }
 
 :root {
-  --font-family-sans:
-    "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-family-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-family-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 
   --radius: 12px;
@@ -123,7 +122,6 @@
   --section-gap: 48px;
   --block-gap: 32px;
   --stack-gap: 24px;
-
 
   /* Light theme */
   --background: oklch(0.985 0.002 250);
@@ -170,10 +168,8 @@
   --sidebar-border: oklch(0.9 0.006 250);
 
   --shadow-flat: 0 0 0 1px color-mix(in oklab, var(--border) 90%, transparent);
-  --shadow-raised:
-    0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px -14px rgb(15 23 42 / 0.18);
+  --shadow-raised: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px -14px rgb(15 23 42 / 0.18);
   --shadow-overlay: 0 16px 48px -16px rgb(15 23 42 / 0.22);
-
 }
 
 .dark {
@@ -223,11 +219,10 @@
 
   --shadow-flat: 0 0 0 1px color-mix(in oklab, var(--border) 90%, transparent);
   --shadow-raised:
-    0 1px 0 0 color-mix(in oklab, oklch(1 0 0) 5%, transparent) inset,
-    0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    0 1px 0 0 color-mix(in oklab, oklch(1 0 0) 5%, transparent) inset, 0 1px 2px rgb(0 0 0 / 0.35),
+    0 8px 24px -12px rgb(0 0 0 / 0.6);
   --shadow-overlay: 0 16px 48px -16px rgb(0 0 0 / 0.7);
 }
-
 
 @layer base {
   * {
@@ -472,8 +467,7 @@
   scrollbar-color: transparent transparent;
   &:hover,
   &:focus-within {
-    scrollbar-color: color-mix(in oklab, var(--color-border-strong) 80%, transparent)
-      transparent;
+    scrollbar-color: color-mix(in oklab, var(--color-border-strong) 80%, transparent) transparent;
   }
   &::-webkit-scrollbar-thumb {
     background-color: transparent;

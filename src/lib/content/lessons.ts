@@ -111,7 +111,8 @@ curl -N -X POST https://api.internal/v1/stream \\
   -d '{"prompt":"explain bufferbloat"}' \\
   | ts '[%.T]'`;
 
-export const lessonMath = "TTFT = queue_wait + prefill_time + first_flush\nTPOT ≈ (decode_steps × step_latency) / tokens";
+export const lessonMath =
+  "TTFT = queue_wait + prefill_time + first_flush\nTPOT ≈ (decode_steps × step_latency) / tokens";
 
 export const lessonFormula = {
   title: "Latency model",
@@ -124,7 +125,8 @@ export const lessonQuestions = [
   {
     id: "q1",
     scenario: "Incident, 03:12 UTC",
-    prompt: "A client sees the whole response arrive at once after 4 s. Which layer is most likely at fault?",
+    prompt:
+      "A client sees the whole response arrive at once after 4 s. Which layer is most likely at fault?",
     options: [
       "The GPU is running out of KV cache",
       "A proxy is buffering because the response is gzip-encoded",
@@ -242,7 +244,11 @@ export const lessonBookmarks = [
 ];
 
 export const lessonNotes = [
-  { id: "n1", body: "Check whether our edge strips X-Accel-Buffering before origin.", at: "2 h ago" },
+  {
+    id: "n1",
+    body: "Check whether our edge strips X-Accel-Buffering before origin.",
+    at: "2 h ago",
+  },
   { id: "n2", body: "TPOT target for chat: < 25 ms/token.", at: "yesterday" },
 ];
 
@@ -263,12 +269,7 @@ export const lessonDock: Record<string, string[]> = {
     "WARN  edge       upstream response not compressed (no-transform)",
     "INFO  router     stream.close duration=2.8s tokens=127",
   ],
-  output: [
-    "TTFT       184 ms",
-    "TPOT        22 ms/token",
-    "tokens     127",
-    "duration   2.80 s",
-  ],
+  output: ["TTFT       184 ms", "TPOT        22 ms/token", "tokens     127", "duration   2.80 s"],
   tests: [
     "PASS  tests/test_stream.py::test_first_frame_is_comment",
     "PASS  tests/test_stream.py::test_no_content_length",

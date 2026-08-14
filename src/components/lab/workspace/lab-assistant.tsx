@@ -55,7 +55,11 @@ export function LabAssistant() {
         }}
         className="shrink-0 border-t border-border p-2"
       >
-        <div className={cn("flex items-end gap-2 rounded-control border border-border bg-background px-2 py-1.5 focus-within:border-border-strong")}>
+        <div
+          className={cn(
+            "flex items-end gap-2 rounded-control border border-border bg-background px-2 py-1.5 focus-within:border-border-strong",
+          )}
+        >
           <textarea
             rows={2}
             value={draft}

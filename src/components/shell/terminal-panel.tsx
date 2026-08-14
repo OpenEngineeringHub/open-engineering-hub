@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { ChevronDown, Plus, X, TerminalSquare } from "lucide-react";
-import {
-  useAppStore,
-  TERMINAL_MIN_HEIGHT,
-  TERMINAL_MAX_HEIGHT,
-} from "@/store/app-store";
+import { useAppStore, TERMINAL_MIN_HEIGHT, TERMINAL_MAX_HEIGHT } from "@/store/app-store";
 import { cn } from "@/lib/utils";
 
 export function TerminalPanel() {
@@ -89,10 +85,7 @@ export function TerminalPanel() {
                 <X className="size-3" strokeWidth={2} />
               </button>
               {tab.id === activeId && (
-                <span
-                  aria-hidden
-                  className="absolute inset-x-1.5 -bottom-[5px] h-px bg-primary"
-                />
+                <span aria-hidden className="absolute inset-x-1.5 -bottom-[5px] h-px bg-primary" />
               )}
             </div>
           ))}
@@ -118,8 +111,8 @@ export function TerminalPanel() {
       {/* Future: xterm.js mounts per tab here. */}
       <div className="flex-1 overflow-auto px-5 py-4 type-cli">
         <p className="text-terminal-foreground/50">
-          {tabs.find((t) => t.id === activeId)?.title ?? "shell"} — session ready. Runtime
-          attaches in a later phase.
+          {tabs.find((t) => t.id === activeId)?.title ?? "shell"} — session ready. Runtime attaches
+          in a later phase.
         </p>
         <p className="mt-2">
           <span className="text-primary">oeh</span>
@@ -127,7 +120,6 @@ export function TerminalPanel() {
           <span className="inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-primary" />
         </p>
       </div>
-
     </section>
   );
 }

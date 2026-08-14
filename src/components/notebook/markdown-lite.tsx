@@ -80,7 +80,8 @@ function splitBlocks(text: string): Block[] {
       const items: string[] = [];
       while (
         i < lines.length &&
-        ((ordered && /^\d+\.\s/.test(lines[i] ?? "")) || (!ordered && (lines[i] ?? "").startsWith("- ")))
+        ((ordered && /^\d+\.\s/.test(lines[i] ?? "")) ||
+          (!ordered && (lines[i] ?? "").startsWith("- ")))
       ) {
         items.push((lines[i] ?? "").replace(/^\d+\.\s/, "").replace(/^-\s/, ""));
         i++;
@@ -89,7 +90,11 @@ function splitBlocks(text: string): Block[] {
       continue;
     }
     const para: string[] = [];
-    while (i < lines.length && (lines[i] ?? "").trim() !== "" && !(lines[i] ?? "").startsWith("```")) {
+    while (
+      i < lines.length &&
+      (lines[i] ?? "").trim() !== "" &&
+      !(lines[i] ?? "").startsWith("```")
+    ) {
       para.push(lines[i] ?? "");
       i++;
     }

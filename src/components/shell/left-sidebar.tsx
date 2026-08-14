@@ -18,9 +18,7 @@ export function LeftSidebar() {
       data-collapsed={collapsed}
       className="hidden h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 ease-[var(--ease-standard)] md:flex"
       style={{
-        width: collapsed
-          ? "var(--shell-sidebar-width-collapsed)"
-          : "var(--shell-sidebar-width)",
+        width: collapsed ? "var(--shell-sidebar-width-collapsed)" : "var(--shell-sidebar-width)",
       }}
     >
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-4">
@@ -37,8 +35,7 @@ export function LeftSidebar() {
             </div>
             <ul className="flex flex-col gap-1">
               {group.items.map((item) => {
-                const active =
-                  item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+                const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
                 return (
                   <li key={item.to}>
                     <Tooltip>
@@ -50,8 +47,7 @@ export function LeftSidebar() {
                             "group relative flex h-9 items-center gap-3 rounded-lg px-2 type-nav text-sidebar-foreground",
                             "transition-colors duration-150 ease-[var(--ease-standard)]",
                             "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                            active &&
-                              "bg-sidebar-accent text-sidebar-accent-foreground",
+                            active && "bg-sidebar-accent text-sidebar-accent-foreground",
                           )}
                         >
                           <span
@@ -79,9 +75,7 @@ export function LeftSidebar() {
                           </span>
                         </Link>
                       </TooltipTrigger>
-                      {collapsed && (
-                        <TooltipContent side="right">{item.label}</TooltipContent>
-                      )}
+                      {collapsed && <TooltipContent side="right">{item.label}</TooltipContent>}
                     </Tooltip>
                   </li>
                 );
@@ -99,11 +93,7 @@ export function LeftSidebar() {
         />
         {!collapsed && (
           <>
-            <SidebarAction
-              label="Toggle terminal"
-              onClick={toggleTerminal}
-              icon={TerminalIcon}
-            />
+            <SidebarAction label="Toggle terminal" onClick={toggleTerminal} icon={TerminalIcon} />
             <SidebarAction
               label="Toggle context panel"
               onClick={toggleContextPanel}

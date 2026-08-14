@@ -20,7 +20,11 @@ export function PaperFigure({ caption }: { caption: string }) {
               width="64"
               height="34"
               rx="4"
-              className={filled ? "fill-research/25 stroke-research/60" : "fill-transparent stroke-border-strong"}
+              className={
+                filled
+                  ? "fill-research/25 stroke-research/60"
+                  : "fill-transparent stroke-border-strong"
+              }
               strokeDasharray={filled ? undefined : "3 2"}
             />
           );

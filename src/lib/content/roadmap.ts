@@ -48,7 +48,11 @@ export const roadmapNodes: RoadmapNode[] = [
     prerequisites: ["computer-architecture"],
     summary:
       "Processes, scheduling, virtual memory, page faults and syscall cost — the foundation for container isolation and GPU host-side stalls.",
-    lessons: ["Virtual memory & page tables", "Schedulers and latency", "Syscalls and context switches"],
+    lessons: [
+      "Virtual memory & page tables",
+      "Schedulers and latency",
+      "Syscalls and context switches",
+    ],
     labs: ["Implement a fixed-size slab allocator", "Trace page faults with mmap"],
     projects: ["Mini process supervisor with cgroups"],
     papers: ["The Linux Scheduler: A Decade of Wasted Cores (2016)"],
@@ -65,7 +69,11 @@ export const roadmapNodes: RoadmapNode[] = [
     prerequisites: ["operating-systems"],
     summary:
       "The engineer's daily surface: filesystems, namespaces, cgroups v2, systemd units, signals and observability tooling.",
-    lessons: ["Namespaces & cgroups v2", "systemd units for services", "Signals and graceful shutdown"],
+    lessons: [
+      "Namespaces & cgroups v2",
+      "systemd units for services",
+      "Signals and graceful shutdown",
+    ],
     labs: ["Build a container from scratch with unshare", "Limit memory with cgroup v2"],
     projects: ["Hardened service unit for an inference daemon"],
     papers: ["Borg, Omega, and Kubernetes (ACM Queue, 2016)"],
@@ -82,7 +90,11 @@ export const roadmapNodes: RoadmapNode[] = [
     prerequisites: ["linux"],
     summary:
       "TCP behaviour under load, HTTP/2 multiplexing, gRPC streaming and why token streaming needs careful flush semantics.",
-    lessons: ["TCP congestion & bufferbloat", "HTTP/2 vs gRPC streaming", "Load balancing strategies"],
+    lessons: [
+      "TCP congestion & bufferbloat",
+      "HTTP/2 vs gRPC streaming",
+      "Load balancing strategies",
+    ],
     labs: ["Stream SSE tokens through a proxy", "Reproduce head-of-line blocking"],
     projects: ["Latency-aware reverse proxy for model replicas"],
     papers: ["BBR: Congestion-Based Congestion Control (2016)"],
@@ -99,7 +111,11 @@ export const roadmapNodes: RoadmapNode[] = [
     prerequisites: ["linux"],
     summary:
       "Layer caching, multi-stage builds, CUDA base images and shipping a 12 GB model server without shipping 12 GB of build tools.",
-    lessons: ["Layer caching mental model", "Multi-stage CUDA builds", "Runtime users & read-only rootfs"],
+    lessons: [
+      "Layer caching mental model",
+      "Multi-stage CUDA builds",
+      "Runtime users & read-only rootfs",
+    ],
     labs: ["Cut an image from 6.2 GB to 1.4 GB", "Pin CUDA + driver compatibility"],
     projects: ["Reproducible inference image with SBOM"],
     papers: ["Slacker: Fast Distribution with Lazy Docker Containers (FAST'16)"],
@@ -116,7 +132,11 @@ export const roadmapNodes: RoadmapNode[] = [
     prerequisites: ["docker", "networking"],
     summary:
       "Scheduling GPU pods, device plugins, HPA on custom metrics, PodDisruptionBudgets and rolling a model without dropping streams.",
-    lessons: ["GPU device plugin & topology", "Autoscaling on queue depth", "Zero-downtime model rollout"],
+    lessons: [
+      "GPU device plugin & topology",
+      "Autoscaling on queue depth",
+      "Zero-downtime model rollout",
+    ],
     labs: ["Scale replicas on tokens/sec metric", "Drain a node holding live streams"],
     projects: ["Multi-replica LLM serving cluster"],
     papers: ["Large-scale cluster management at Google with Borg (2015)"],
@@ -153,7 +173,10 @@ export const roadmapNodes: RoadmapNode[] = [
     lessons: ["Speculative decoding", "FP8 / INT4 quantization", "CUDA graphs & kernel fusion"],
     labs: ["Implement draft-model speculation", "Profile attention kernels with Nsight"],
     projects: ["Custom fused attention kernel"],
-    papers: ["FlashAttention-2 (2023)", "Fast Inference from Transformers via Speculative Decoding (2023)"],
+    papers: [
+      "FlashAttention-2 (2023)",
+      "Fast Inference from Transformers via Speculative Decoding (2023)",
+    ],
     terminal: ["ncu --set full ./attn_bench", "nsys profile -t cuda,nvtx python bench.py"],
     outcomes: ["Raise tokens/sec without quality loss", "Read a kernel profile and act on it"],
   },

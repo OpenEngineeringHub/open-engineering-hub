@@ -28,7 +28,10 @@ export function DeploymentsList() {
           <pre className="mt-2 overflow-x-auto rounded-control border border-border bg-terminal px-3 py-2">
             <code className="type-cli text-terminal-foreground/80">
               {d.log.map((l, i) => (
-                <div key={i} className={cn(d.status === "failed" && i === d.log.length - 1 && "text-danger")}>
+                <div
+                  key={i}
+                  className={cn(d.status === "failed" && i === d.log.length - 1 && "text-danger")}
+                >
                   {l}
                 </div>
               ))}

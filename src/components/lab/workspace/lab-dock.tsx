@@ -105,7 +105,12 @@ export function LabDock() {
         </button>
       </div>
 
-      <div className={cn("h-[calc(100%-2.25rem)]", shells.length > 1 && active === "shell" && "grid grid-cols-2 divide-x divide-border/60")}>
+      <div
+        className={cn(
+          "h-[calc(100%-2.25rem)]",
+          shells.length > 1 && active === "shell" && "grid grid-cols-2 divide-x divide-border/60",
+        )}
+      >
         {(active === "shell" ? shells : [1]).map((s) => (
           <div key={s} className="scroll-region h-full px-3 py-2">
             <pre className="type-cli text-terminal-foreground/85">

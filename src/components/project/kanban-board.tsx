@@ -27,7 +27,9 @@ export function KanbanBoard() {
               >
                 <p className="type-body text-foreground">{t.title}</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className={cn("type-cli", tagTone[t.tag] ?? "text-muted-foreground")}>{t.tag}</span>
+                  <span className={cn("type-cli", tagTone[t.tag] ?? "text-muted-foreground")}>
+                    {t.tag}
+                  </span>
                   <span className="flex items-center gap-1.5 type-cli text-muted-foreground">
                     {t.id}
                     <span className="rounded border border-border px-1">{t.size}</span>

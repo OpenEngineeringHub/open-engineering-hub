@@ -6,12 +6,15 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useNavigate,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/shell/app-shell";
+import { useUserStore } from "@/store/user-store";
 
 function NotFoundComponent() {
   return (
@@ -130,6 +133,22 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const profile = useUserStore((s) => s.profile);
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Rehydrate stores on mount
+  useEffect(() => {
+    void useUserStore.persist.rehydrate();
+  }, []);
+
+  // Auth guard: redirect to profile setup if no profile
+  useEffect(() => {
+    if (pathname.startsWith("/auth")) return;
+    if (!profile) {
+      void navigate({ to: "/auth/profile-setup", replace: true });
+    }
+  }, [profile, pathname, navigate]);
 
   return (
     <QueryClientProvider client={queryClient}>

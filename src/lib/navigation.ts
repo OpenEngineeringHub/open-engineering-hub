@@ -1,9 +1,7 @@
 import {
   LayoutGrid,
+  GraduationCap,
   Route as RouteIcon,
-  BookOpen,
-  FlaskConical,
-  Boxes,
   Microscope,
   NotebookPen,
   Users,
@@ -30,17 +28,9 @@ export const navGroups: NavGroup[] = [
     id: "mission",
     label: "Mission",
     items: [
-      { label: "Workspace", to: "/", icon: LayoutGrid, hint: "Your active surface" },
-      { label: "Roadmap", to: "/roadmap", icon: RouteIcon, hint: "Engineering paths" },
-    ],
-  },
-  {
-    id: "build",
-    label: "Build",
-    items: [
-      { label: "Lessons", to: "/lessons", icon: BookOpen, hint: "Guided units" },
-      { label: "Labs", to: "/labs", icon: FlaskConical, hint: "Interactive labs" },
-      { label: "Projects", to: "/projects", icon: Boxes, hint: "Real systems" },
+      { label: "Home", to: "/", icon: LayoutGrid, hint: "Your dashboard" },
+      { label: "My Course", to: "/courses", icon: GraduationCap, hint: "Courses & learning paths" },
+      { label: "Roadmap", to: "/roadmap", icon: RouteIcon, hint: "Engineering skill map" },
     ],
   },
   {
@@ -56,11 +46,10 @@ export const navGroups: NavGroup[] = [
     id: "system",
     label: "System",
     items: [
-      { label: "Progress", to: "/progress", icon: Activity, hint: "Skill state" },
+      { label: "Progress", to: "/progress", icon: Activity, hint: "Your progress & achievements" },
       { label: "Settings", to: "/settings", icon: Settings, hint: "Preferences" },
     ],
   },
 ];
-
 
 export const allNavItems: NavItem[] = navGroups.flatMap((g) => g.items);

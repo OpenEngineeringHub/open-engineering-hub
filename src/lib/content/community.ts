@@ -31,7 +31,8 @@ export const discussions = [
     time: "1 h ago",
     tag: "labs",
     answered: false,
-    excerpt: "gpu_memory_utilization at 0.95 still reports 1 842 blocks. Is the activation reserve fixed?",
+    excerpt:
+      "gpu_memory_utilization at 0.95 still reports 1 842 blocks. Is the activation reserve fixed?",
   },
   {
     id: "d3",
@@ -43,7 +44,8 @@ export const discussions = [
     time: "3 h ago",
     tag: "decoding",
     answered: false,
-    excerpt: "Code completions accept 0.81 of drafted tokens, prose 0.62. Draft model is a 1B distill.",
+    excerpt:
+      "Code completions accept 0.81 of drafted tokens, prose 0.62. Draft model is a 1B distill.",
   },
   {
     id: "d4",
@@ -55,7 +57,8 @@ export const discussions = [
     time: "6 h ago",
     tag: "serving",
     answered: false,
-    excerpt: "Round-robin ignores that a replica mid-prefill is effectively unavailable. Scoring on pending seqs fixed it.",
+    excerpt:
+      "Round-robin ignores that a replica mid-prefill is effectively unavailable. Scoring on pending seqs fixed it.",
   },
   {
     id: "d5",
@@ -67,7 +70,8 @@ export const discussions = [
     time: "yesterday",
     tag: "k8s",
     answered: true,
-    excerpt: "terminationGracePeriodSeconds 30 isn't enough when p99 generation is 24 s and prefill queues are deep.",
+    excerpt:
+      "terminationGracePeriodSeconds 30 isn't enough when p99 generation is 24 s and prefill queues are deep.",
   },
 ];
 
@@ -79,7 +83,13 @@ export const showcases = [
     stars: 214,
     tag: "cuda",
   },
-  { id: "s2", title: "700-line container runtime in Go", author: "lea.m", stars: 178, tag: "linux" },
+  {
+    id: "s2",
+    title: "700-line container runtime in Go",
+    author: "lea.m",
+    stars: 178,
+    tag: "linux",
+  },
   { id: "s3", title: "KV block visualiser for vLLM", author: "hiro.t", stars: 132, tag: "serving" },
 ];
 

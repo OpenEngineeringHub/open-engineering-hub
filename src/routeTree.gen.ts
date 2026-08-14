@@ -19,6 +19,14 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResearchRouteImport } from './routes/research'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as AuthProfileSetupRouteImport } from './routes/auth/profile-setup'
+import { Route as CoursesIndexRouteImport } from './routes/courses/index'
+import { Route as CoursesCourseIdRouteRouteImport } from './routes/courses/$courseId/route'
+import { Route as CoursesCourseIdIndexRouteImport } from './routes/courses/$courseId/index'
+import { Route as CoursesCourseIdPathRouteImport } from './routes/courses/$courseId/path'
+import { Route as CoursesCourseIdChapterChapterIdRouteRouteImport } from './routes/courses/$courseId/chapter/$chapterId/route'
+import { Route as CoursesCourseIdChapterChapterIdIndexRouteImport } from './routes/courses/$courseId/chapter/$chapterId/index'
+import { Route as CoursesCourseIdChapterChapterIdActivityActivityIdRouteImport } from './routes/courses/$courseId/chapter/$chapterId/activity/$activityId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +78,49 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthProfileSetupRoute = AuthProfileSetupRouteImport.update({
+  id: '/auth/profile-setup',
+  path: '/auth/profile-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesIndexRoute = CoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesCourseIdRouteRoute = CoursesCourseIdRouteRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesCourseIdIndexRoute = CoursesCourseIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CoursesCourseIdRouteRoute,
+} as any)
+const CoursesCourseIdPathRoute = CoursesCourseIdPathRouteImport.update({
+  id: '/path',
+  path: '/path',
+  getParentRoute: () => CoursesCourseIdRouteRoute,
+} as any)
+const CoursesCourseIdChapterChapterIdRouteRoute =
+  CoursesCourseIdChapterChapterIdRouteRouteImport.update({
+    id: '/chapter/$chapterId',
+    path: '/chapter/$chapterId',
+    getParentRoute: () => CoursesCourseIdRouteRoute,
+  } as any)
+const CoursesCourseIdChapterChapterIdIndexRoute =
+  CoursesCourseIdChapterChapterIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => CoursesCourseIdChapterChapterIdRouteRoute,
+  } as any)
+const CoursesCourseIdChapterChapterIdActivityActivityIdRoute =
+  CoursesCourseIdChapterChapterIdActivityActivityIdRouteImport.update({
+    id: '/activity/$activityId',
+    path: '/activity/$activityId',
+    getParentRoute: () => CoursesCourseIdChapterChapterIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +133,14 @@ export interface FileRoutesByFullPath {
   '/research': typeof ResearchRoute
   '/roadmap': typeof RoadmapRoute
   '/settings': typeof SettingsRoute
+  '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/auth/profile-setup': typeof AuthProfileSetupRoute
+  '/courses/': typeof CoursesIndexRoute
+  '/courses/$courseId/path': typeof CoursesCourseIdPathRoute
+  '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
+  '/courses/$courseId/chapter/$chapterId': typeof CoursesCourseIdChapterChapterIdRouteRouteWithChildren
+  '/courses/$courseId/chapter/$chapterId/': typeof CoursesCourseIdChapterChapterIdIndexRoute
+  '/courses/$courseId/chapter/$chapterId/activity/$activityId': typeof CoursesCourseIdChapterChapterIdActivityActivityIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +153,12 @@ export interface FileRoutesByTo {
   '/research': typeof ResearchRoute
   '/roadmap': typeof RoadmapRoute
   '/settings': typeof SettingsRoute
+  '/auth/profile-setup': typeof AuthProfileSetupRoute
+  '/courses': typeof CoursesIndexRoute
+  '/courses/$courseId/path': typeof CoursesCourseIdPathRoute
+  '/courses/$courseId': typeof CoursesCourseIdIndexRoute
+  '/courses/$courseId/chapter/$chapterId': typeof CoursesCourseIdChapterChapterIdIndexRoute
+  '/courses/$courseId/chapter/$chapterId/activity/$activityId': typeof CoursesCourseIdChapterChapterIdActivityActivityIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +172,14 @@ export interface FileRoutesById {
   '/research': typeof ResearchRoute
   '/roadmap': typeof RoadmapRoute
   '/settings': typeof SettingsRoute
+  '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/auth/profile-setup': typeof AuthProfileSetupRoute
+  '/courses/': typeof CoursesIndexRoute
+  '/courses/$courseId/path': typeof CoursesCourseIdPathRoute
+  '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
+  '/courses/$courseId/chapter/$chapterId': typeof CoursesCourseIdChapterChapterIdRouteRouteWithChildren
+  '/courses/$courseId/chapter/$chapterId/': typeof CoursesCourseIdChapterChapterIdIndexRoute
+  '/courses/$courseId/chapter/$chapterId/activity/$activityId': typeof CoursesCourseIdChapterChapterIdActivityActivityIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +194,14 @@ export interface FileRouteTypes {
     | '/research'
     | '/roadmap'
     | '/settings'
+    | '/courses/$courseId'
+    | '/auth/profile-setup'
+    | '/courses/'
+    | '/courses/$courseId/path'
+    | '/courses/$courseId/'
+    | '/courses/$courseId/chapter/$chapterId'
+    | '/courses/$courseId/chapter/$chapterId/'
+    | '/courses/$courseId/chapter/$chapterId/activity/$activityId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +214,12 @@ export interface FileRouteTypes {
     | '/research'
     | '/roadmap'
     | '/settings'
+    | '/auth/profile-setup'
+    | '/courses'
+    | '/courses/$courseId/path'
+    | '/courses/$courseId'
+    | '/courses/$courseId/chapter/$chapterId'
+    | '/courses/$courseId/chapter/$chapterId/activity/$activityId'
   id:
     | '__root__'
     | '/'
@@ -145,6 +232,14 @@ export interface FileRouteTypes {
     | '/research'
     | '/roadmap'
     | '/settings'
+    | '/courses/$courseId'
+    | '/auth/profile-setup'
+    | '/courses/'
+    | '/courses/$courseId/path'
+    | '/courses/$courseId/'
+    | '/courses/$courseId/chapter/$chapterId'
+    | '/courses/$courseId/chapter/$chapterId/'
+    | '/courses/$courseId/chapter/$chapterId/activity/$activityId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +253,9 @@ export interface RootRouteChildren {
   ResearchRoute: typeof ResearchRoute
   RoadmapRoute: typeof RoadmapRoute
   SettingsRoute: typeof SettingsRoute
+  CoursesCourseIdRouteRoute: typeof CoursesCourseIdRouteRouteWithChildren
+  AuthProfileSetupRoute: typeof AuthProfileSetupRoute
+  CoursesIndexRoute: typeof CoursesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,8 +330,98 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/profile-setup': {
+      id: '/auth/profile-setup'
+      path: '/auth/profile-setup'
+      fullPath: '/auth/profile-setup'
+      preLoaderRoute: typeof AuthProfileSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/': {
+      id: '/courses/'
+      path: '/courses'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof CoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/$courseId': {
+      id: '/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof CoursesCourseIdRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/$courseId/': {
+      id: '/courses/$courseId/'
+      path: '/'
+      fullPath: '/courses/$courseId/'
+      preLoaderRoute: typeof CoursesCourseIdIndexRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/path': {
+      id: '/courses/$courseId/path'
+      path: '/path'
+      fullPath: '/courses/$courseId/path'
+      preLoaderRoute: typeof CoursesCourseIdPathRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/chapter/$chapterId': {
+      id: '/courses/$courseId/chapter/$chapterId'
+      path: '/chapter/$chapterId'
+      fullPath: '/courses/$courseId/chapter/$chapterId'
+      preLoaderRoute: typeof CoursesCourseIdChapterChapterIdRouteRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/chapter/$chapterId/': {
+      id: '/courses/$courseId/chapter/$chapterId/'
+      path: '/'
+      fullPath: '/courses/$courseId/chapter/$chapterId/'
+      preLoaderRoute: typeof CoursesCourseIdChapterChapterIdIndexRouteImport
+      parentRoute: typeof CoursesCourseIdChapterChapterIdRouteRoute
+    }
+    '/courses/$courseId/chapter/$chapterId/activity/$activityId': {
+      id: '/courses/$courseId/chapter/$chapterId/activity/$activityId'
+      path: '/activity/$activityId'
+      fullPath: '/courses/$courseId/chapter/$chapterId/activity/$activityId'
+      preLoaderRoute: typeof CoursesCourseIdChapterChapterIdActivityActivityIdRouteImport
+      parentRoute: typeof CoursesCourseIdChapterChapterIdRouteRoute
+    }
   }
 }
+
+interface CoursesCourseIdChapterChapterIdRouteRouteChildren {
+  CoursesCourseIdChapterChapterIdIndexRoute: typeof CoursesCourseIdChapterChapterIdIndexRoute
+  CoursesCourseIdChapterChapterIdActivityActivityIdRoute: typeof CoursesCourseIdChapterChapterIdActivityActivityIdRoute
+}
+
+const CoursesCourseIdChapterChapterIdRouteRouteChildren: CoursesCourseIdChapterChapterIdRouteRouteChildren =
+  {
+    CoursesCourseIdChapterChapterIdIndexRoute:
+      CoursesCourseIdChapterChapterIdIndexRoute,
+    CoursesCourseIdChapterChapterIdActivityActivityIdRoute:
+      CoursesCourseIdChapterChapterIdActivityActivityIdRoute,
+  }
+
+const CoursesCourseIdChapterChapterIdRouteRouteWithChildren =
+  CoursesCourseIdChapterChapterIdRouteRoute._addFileChildren(
+    CoursesCourseIdChapterChapterIdRouteRouteChildren,
+  )
+
+interface CoursesCourseIdRouteRouteChildren {
+  CoursesCourseIdPathRoute: typeof CoursesCourseIdPathRoute
+  CoursesCourseIdIndexRoute: typeof CoursesCourseIdIndexRoute
+  CoursesCourseIdChapterChapterIdRouteRoute: typeof CoursesCourseIdChapterChapterIdRouteRouteWithChildren
+}
+
+const CoursesCourseIdRouteRouteChildren: CoursesCourseIdRouteRouteChildren = {
+  CoursesCourseIdPathRoute: CoursesCourseIdPathRoute,
+  CoursesCourseIdIndexRoute: CoursesCourseIdIndexRoute,
+  CoursesCourseIdChapterChapterIdRouteRoute:
+    CoursesCourseIdChapterChapterIdRouteRouteWithChildren,
+}
+
+const CoursesCourseIdRouteRouteWithChildren =
+  CoursesCourseIdRouteRoute._addFileChildren(CoursesCourseIdRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -246,7 +434,20 @@ const rootRouteChildren: RootRouteChildren = {
   ResearchRoute: ResearchRoute,
   RoadmapRoute: RoadmapRoute,
   SettingsRoute: SettingsRoute,
+  CoursesCourseIdRouteRoute: CoursesCourseIdRouteRouteWithChildren,
+  AuthProfileSetupRoute: AuthProfileSetupRoute,
+  CoursesIndexRoute: CoursesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

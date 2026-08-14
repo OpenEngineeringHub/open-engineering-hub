@@ -2,13 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, Lock, Play, Unlock } from "lucide-react";
 import type { RoadmapNode } from "@/lib/content/roadmap";
 import { cn } from "@/lib/utils";
-import {
-  layoutGraph,
-  upstreamOf,
-  downstreamOf,
-  NODE_W,
-  NODE_H,
-} from "@/components/roadmap/graph";
+import { layoutGraph, upstreamOf, downstreamOf, NODE_W, NODE_H } from "@/components/roadmap/graph";
 
 const statusIcon = {
   completed: Check,
@@ -68,8 +62,12 @@ export function GraphCanvas({
               const src = layout.byId.get(preId);
               if (!src) return null;
               const isRelated =
-                relatedIds.has(ln.node.id) && relatedIds.has(src.node.id) &&
-                (upstream.has(preId) || downstream.has(preId) || preId === activeId || ln.node.id === activeId);
+                relatedIds.has(ln.node.id) &&
+                relatedIds.has(src.node.id) &&
+                (upstream.has(preId) ||
+                  downstream.has(preId) ||
+                  preId === activeId ||
+                  ln.node.id === activeId);
               const x1 = src.x + NODE_W;
               const y1 = src.y + NODE_H / 2;
               const x2 = ln.x;
@@ -126,11 +124,19 @@ export function GraphCanvas({
                     <span className="block truncate type-nav text-foreground">{n.title}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 type-cli text-muted-foreground">
                       <Icon className={cn("size-3", statusText[n.status])} strokeWidth={1.9} />
-                      {n.hours}h · {"★".repeat(n.difficulty)}{"☆".repeat(5 - n.difficulty)}
+                      {n.hours}h · {"★".repeat(n.difficulty)}
+                      {"☆".repeat(5 - n.difficulty)}
                     </span>
                   </span>
                   <svg width={30} height={30} viewBox="0 0 30 30" className="shrink-0">
-                    <circle cx={15} cy={15} r={r} fill="none" strokeWidth={2.5} className="stroke-border" />
+                    <circle
+                      cx={15}
+                      cy={15}
+                      r={r}
+                      fill="none"
+                      strokeWidth={2.5}
+                      className="stroke-border"
+                    />
                     <circle
                       cx={15}
                       cy={15}

@@ -21,11 +21,36 @@ export const activeProject = {
     { id: "m4", label: "Load test at 512 streams", state: "todo" as const, due: "Sep 02" },
   ],
   tasks: [
-    { id: "t1", label: "Stream response bodies without buffering", state: "done" as const, area: "transport" },
-    { id: "t2", label: "Scrape /metrics every 250 ms per replica", state: "done" as const, area: "probe" },
-    { id: "t3", label: "Score replicas by pending + running seqs", state: "active" as const, area: "routing" },
-    { id: "t4", label: "Drain replica on PodDisruptionBudget event", state: "todo" as const, area: "k8s" },
-    { id: "t5", label: "Emit ttft_seconds histogram", state: "todo" as const, area: "observability" },
+    {
+      id: "t1",
+      label: "Stream response bodies without buffering",
+      state: "done" as const,
+      area: "transport",
+    },
+    {
+      id: "t2",
+      label: "Scrape /metrics every 250 ms per replica",
+      state: "done" as const,
+      area: "probe",
+    },
+    {
+      id: "t3",
+      label: "Score replicas by pending + running seqs",
+      state: "active" as const,
+      area: "routing",
+    },
+    {
+      id: "t4",
+      label: "Drain replica on PodDisruptionBudget event",
+      state: "todo" as const,
+      area: "k8s",
+    },
+    {
+      id: "t5",
+      label: "Emit ttft_seconds histogram",
+      state: "todo" as const,
+      area: "observability",
+    },
   ],
   files: [
     { path: "src/main.rs", change: "+142 −18" },
@@ -124,7 +149,12 @@ export const kanban = {
       title: "Backlog",
       tickets: [
         { id: "ISS-41", title: "Emit ttft_seconds histogram", tag: "observability", size: "M" },
-        { id: "ISS-44", title: "Add TLS passthrough for gRPC replicas", tag: "transport", size: "L" },
+        {
+          id: "ISS-44",
+          title: "Add TLS passthrough for gRPC replicas",
+          tag: "transport",
+          size: "L",
+        },
         { id: "ISS-47", title: "Document scoring weights in ADR-003", tag: "docs", size: "S" },
       ],
     },
@@ -132,8 +162,18 @@ export const kanban = {
       id: "in-progress",
       title: "In progress",
       tickets: [
-        { id: "ISS-33", title: "Score replicas by pending + running seqs", tag: "routing", size: "L" },
-        { id: "ISS-39", title: "Drain replica on PodDisruptionBudget event", tag: "k8s", size: "M" },
+        {
+          id: "ISS-33",
+          title: "Score replicas by pending + running seqs",
+          tag: "routing",
+          size: "L",
+        },
+        {
+          id: "ISS-39",
+          title: "Drain replica on PodDisruptionBudget event",
+          tag: "k8s",
+          size: "M",
+        },
       ],
     },
     {
@@ -141,14 +181,24 @@ export const kanban = {
       title: "Review",
       tickets: [
         { id: "ISS-31", title: "Scrape /metrics every 250ms per replica", tag: "probe", size: "M" },
-        { id: "ISS-29", title: "SSE heartbeat to keep idle streams alive", tag: "transport", size: "S" },
+        {
+          id: "ISS-29",
+          title: "SSE heartbeat to keep idle streams alive",
+          tag: "transport",
+          size: "S",
+        },
       ],
     },
     {
       id: "done",
       title: "Done",
       tickets: [
-        { id: "ISS-12", title: "Stream response bodies without buffering", tag: "transport", size: "M" },
+        {
+          id: "ISS-12",
+          title: "Stream response bodies without buffering",
+          tag: "transport",
+          size: "M",
+        },
         { id: "ISS-18", title: "Helm chart scaffolding", tag: "k8s", size: "L" },
         { id: "ISS-22", title: "Prometheus exporter skeleton", tag: "observability", size: "S" },
       ],
@@ -157,13 +207,43 @@ export const kanban = {
 };
 
 export const fileTree = [
-  { path: "src/", type: "dir" as const, message: "score.rs: weight pending queue 3× over running", time: "2h ago" },
-  { path: "src/main.rs", type: "file" as const, message: "handle graceful shutdown on SIGTERM", time: "2h ago" },
-  { path: "src/router/score.rs", type: "file" as const, message: "weight pending queue 3× over running", time: "2h ago" },
-  { path: "src/router/mod.rs", type: "file" as const, message: "extract scoring trait", time: "3d ago" },
-  { path: "src/probe/metrics.rs", type: "file" as const, message: "scrape /metrics every 250ms", time: "3d ago" },
+  {
+    path: "src/",
+    type: "dir" as const,
+    message: "score.rs: weight pending queue 3× over running",
+    time: "2h ago",
+  },
+  {
+    path: "src/main.rs",
+    type: "file" as const,
+    message: "handle graceful shutdown on SIGTERM",
+    time: "2h ago",
+  },
+  {
+    path: "src/router/score.rs",
+    type: "file" as const,
+    message: "weight pending queue 3× over running",
+    time: "2h ago",
+  },
+  {
+    path: "src/router/mod.rs",
+    type: "file" as const,
+    message: "extract scoring trait",
+    time: "3d ago",
+  },
+  {
+    path: "src/probe/metrics.rs",
+    type: "file" as const,
+    message: "scrape /metrics every 250ms",
+    time: "3d ago",
+  },
   { path: "deploy/", type: "dir" as const, message: "add HPA on tokens/sec", time: "4d ago" },
-  { path: "deploy/router.yaml", type: "file" as const, message: "add HPA on tokens/sec", time: "4d ago" },
+  {
+    path: "deploy/router.yaml",
+    type: "file" as const,
+    message: "add HPA on tokens/sec",
+    time: "4d ago",
+  },
   { path: "Cargo.toml", type: "file" as const, message: "bump tokio to 1.40", time: "6d ago" },
   { path: "README.md", type: "file" as const, message: "document local dev setup", time: "6d ago" },
 ];
@@ -175,7 +255,13 @@ export const deployments = [
     sha: "a1c93fe",
     duration: "1m 42s",
     when: "2h ago",
-    log: ["Building release binary", "Running 214 tests", "Pushing image ghcr.io/oeh/router:a1c93fe", "Rolling update 4/4 pods", "Health checks green"],
+    log: [
+      "Building release binary",
+      "Running 214 tests",
+      "Pushing image ghcr.io/oeh/router:a1c93fe",
+      "Rolling update 4/4 pods",
+      "Health checks green",
+    ],
   },
   {
     env: "staging",
@@ -183,7 +269,12 @@ export const deployments = [
     sha: "f02b91d",
     duration: "1m 12s",
     when: "5h ago",
-    log: ["Building release binary", "Running 214 tests", "Pushing image ghcr.io/oeh/router:f02b91d", "Rolling update 2/2 pods"],
+    log: [
+      "Building release binary",
+      "Running 214 tests",
+      "Pushing image ghcr.io/oeh/router:f02b91d",
+      "Rolling update 2/2 pods",
+    ],
   },
   {
     env: "preview/pr-34",
@@ -199,6 +290,10 @@ export const deployments = [
     sha: "6b1aa04",
     duration: "0m 51s",
     when: "1d ago",
-    log: ["Building release binary", "Running 214 tests", "FAILED probe::metrics::test_scrape_timeout"],
+    log: [
+      "Building release binary",
+      "Running 214 tests",
+      "FAILED probe::metrics::test_scrape_timeout",
+    ],
   },
 ];

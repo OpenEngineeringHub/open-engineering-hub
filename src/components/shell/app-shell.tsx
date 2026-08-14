@@ -12,7 +12,6 @@ import { useTheme } from "@/hooks/use-theme";
 /** Routes that own their own inspector and bottom dock. */
 const SELF_PANELLED = ["/lessons", "/labs"];
 
-
 /**
  * The permanent application shell.
  * Top nav · left sidebar · main workspace · right context · bottom terminal.
@@ -42,10 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <LeftSidebar />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <main
-              id="workspace"
-              className="scroll-region min-h-0 flex-1 bg-background"
-            >
+            <main id="workspace" className="scroll-region min-h-0 flex-1 bg-background">
               {children}
             </main>
 
@@ -55,7 +51,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           {!selfPanelled && <ContextPanel />}
         </div>
       </div>
-
 
       <CommandPalette />
     </TooltipProvider>

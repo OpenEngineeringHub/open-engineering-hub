@@ -32,7 +32,10 @@ export function LinksPane({ note }: { note: Note }) {
         {note.tags.length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {note.tags.map((t) => (
-              <span key={t} className="rounded-md border border-border px-2 py-0.5 type-cli text-muted-foreground">
+              <span
+                key={t}
+                className="rounded-md border border-border px-2 py-0.5 type-cli text-muted-foreground"
+              >
                 #{t}
               </span>
             ))}
@@ -51,7 +54,10 @@ export function LinksPane({ note }: { note: Note }) {
           <ul className="grid gap-1">
             {uniqueOutgoing.map((l) => (
               <li key={l}>
-                <a href="#" className="flex items-center gap-1.5 type-nav text-primary hover:underline">
+                <a
+                  href="#"
+                  className="flex items-center gap-1.5 type-nav text-primary hover:underline"
+                >
                   <ArrowUpRight className="size-3.5 shrink-0" strokeWidth={1.9} />
                   <span className="min-w-0 truncate">{l}</span>
                 </a>
@@ -69,7 +75,10 @@ export function LinksPane({ note }: { note: Note }) {
           <ul className="grid gap-1">
             {note.backlinks.map((l) => (
               <li key={l}>
-                <a href="#" className="flex items-center gap-1.5 type-nav text-muted-foreground hover:text-foreground">
+                <a
+                  href="#"
+                  className="flex items-center gap-1.5 type-nav text-muted-foreground hover:text-foreground"
+                >
                   <ArrowUpRight className="size-3.5 shrink-0 rotate-180" strokeWidth={1.9} />
                   <span className="min-w-0 truncate">{l}</span>
                 </a>

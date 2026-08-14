@@ -21,7 +21,9 @@ export function NotePane({
       <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
         <div className="min-w-0 flex-1">
           <h1 className="truncate type-h2 text-foreground">{note.title}</h1>
-          <p className="mt-0.5 type-caption">{note.folder} · updated {note.updated}</p>
+          <p className="mt-0.5 type-caption">
+            {note.folder} · updated {note.updated}
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-1 rounded-control border border-border bg-surface p-0.5">
           <button
@@ -30,7 +32,9 @@ export function NotePane({
             onClick={() => onMode("preview")}
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 type-cli transition-colors duration-150",
-              mode === "preview" ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground",
+              mode === "preview"
+                ? "bg-elevated text-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Eye className="size-3.5" strokeWidth={1.75} />
@@ -42,7 +46,9 @@ export function NotePane({
             onClick={() => onMode("edit")}
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 type-cli transition-colors duration-150",
-              mode === "edit" ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground",
+              mode === "edit"
+                ? "bg-elevated text-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Pencil className="size-3.5" strokeWidth={1.75} />

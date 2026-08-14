@@ -20,12 +20,7 @@ export function Logo({ className }: { className?: string }) {
         strokeLinejoin="round"
         opacity="0.55"
       />
-      <path
-        d="M9.5 12h5M12 9.5v5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
+      <path d="M9.5 12h5M12 9.5v5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       <circle cx="12" cy="12" r="1.6" fill="currentColor" />
     </svg>
   );

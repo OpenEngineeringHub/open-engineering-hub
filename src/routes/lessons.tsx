@@ -80,17 +80,17 @@ function LessonDoc() {
 
       <DocSection id="why" title="Why streaming changes the transport">
         <Prose>
-          A unary completion is a single response: the server generates 400 tokens, then writes them.
-          Perceived latency is the full generation time — three to eight seconds. Streaming splits
-          that into two independent budgets: time to first token (<InlineCode>TTFT</InlineCode>) and
-          time per output token (<InlineCode>TPOT</InlineCode>). The user judges the first, your GPU
-          bill is set by the second.
+          A unary completion is a single response: the server generates 400 tokens, then writes
+          them. Perceived latency is the full generation time — three to eight seconds. Streaming
+          splits that into two independent budgets: time to first token (
+          <InlineCode>TTFT</InlineCode>) and time per output token (<InlineCode>TPOT</InlineCode>).
+          The user judges the first, your GPU bill is set by the second.
         </Prose>
         <Prose>
           The catch is that every layer between the decoder and the browser was built to buffer.
-          Compression middleware wants a full block. nginx wants a full proxy buffer. Frameworks want
-          a <InlineCode>Content-Length</InlineCode>. Streaming is mostly the work of switching all of
-          that off.
+          Compression middleware wants a full block. nginx wants a full proxy buffer. Frameworks
+          want a <InlineCode>Content-Length</InlineCode>. Streaming is mostly the work of switching
+          all of that off.
         </Prose>
         <Formula {...lessonFormula} />
       </DocSection>
@@ -100,7 +100,10 @@ function LessonDoc() {
           Each hop can hold your tokens. Prove where they stop by curling the origin with{" "}
           <InlineCode>-N</InlineCode> and then walking outward one hop at a time.
         </Prose>
-        <DiagramFrame id="pipeline" caption="Every hop between the GPU and the browser can buffer a token stream.">
+        <DiagramFrame
+          id="pipeline"
+          caption="Every hop between the GPU and the browser can buffer a token stream."
+        >
           <ArchDiagram stages={activeLesson.pipeline} />
         </DiagramFrame>
         <CodeSample
@@ -170,7 +173,9 @@ function LessonDoc() {
         <ol className="grid gap-2.5">
           {lessonSummary.takeaways.map((t, i) => (
             <li key={t} className="flex gap-3 type-doc-body">
-              <span className="type-cli text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+              <span className="type-cli text-muted-foreground">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               <span>{t}</span>
             </li>
           ))}

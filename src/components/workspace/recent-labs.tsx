@@ -4,10 +4,7 @@ import { recentLabs, type LabState } from "@/lib/workspace-state";
 import { ModuleSurface } from "@/components/workspace/module";
 import { cn } from "@/lib/utils";
 
-const meta: Record<
-  LabState["status"],
-  { icon: typeof Check; label: string; tone: string }
-> = {
+const meta: Record<LabState["status"], { icon: typeof Check; label: string; tone: string }> = {
   done: { icon: Check, label: "completed", tone: "text-primary" },
   active: { icon: Play, label: "running", tone: "text-accent" },
   queued: { icon: Circle, label: "queued", tone: "text-muted-foreground" },

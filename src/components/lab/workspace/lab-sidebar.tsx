@@ -15,18 +15,21 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Difficulty, ProgressBar, StatusChip } from "@/components/common/primitives";
-import {
-  labEnvironment,
-  labFiles,
-  labMeta,
-  labResources,
-} from "@/lib/content/lab-workspace";
+import { labEnvironment, labFiles, labMeta, labResources } from "@/lib/content/lab-workspace";
 import { useLab } from "./lab-context";
 
 /** Structured lab workflow rail: mission → objectives → tasks → files → env. */
 export function LabSidebar() {
-  const { tasks, toggleTask, toggleSubtask, activeTaskId, selectTask, justCompleted, activeFile, openFile } =
-    useLab();
+  const {
+    tasks,
+    toggleTask,
+    toggleSubtask,
+    activeTaskId,
+    selectTask,
+    justCompleted,
+    activeFile,
+    openFile,
+  } = useLab();
   const [filter, setFilter] = useState("");
 
   const done = tasks.filter((t) => t.done).length;
@@ -85,7 +88,9 @@ export function LabSidebar() {
                     onClick={() => toggleTask(t.id)}
                     className={cn(
                       "mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded border transition-all duration-200",
-                      t.done ? "border-primary bg-primary/20 text-primary" : "border-border-strong hover:border-primary/60",
+                      t.done
+                        ? "border-primary bg-primary/20 text-primary"
+                        : "border-border-strong hover:border-primary/60",
                       justCompleted === t.id && "scale-110",
                     )}
                   >
@@ -96,7 +101,9 @@ export function LabSidebar() {
                     onClick={() => selectTask(t.id)}
                     className="min-w-0 flex-1 text-left"
                   >
-                    <span className={cn("type-body", t.done && "text-muted-foreground line-through")}>
+                    <span
+                      className={cn("type-body", t.done && "text-muted-foreground line-through")}
+                    >
                       {t.label}
                     </span>
                     <span className="mt-0.5 block type-caption">
@@ -118,9 +125,14 @@ export function LabSidebar() {
                           {c.done ? (
                             <Check className="size-3 shrink-0 text-primary" strokeWidth={2.6} />
                           ) : (
-                            <CircleDashed className="size-3 shrink-0 text-muted-foreground" strokeWidth={2} />
+                            <CircleDashed
+                              className="size-3 shrink-0 text-muted-foreground"
+                              strokeWidth={2}
+                            />
                           )}
-                          <span className={cn("type-caption", c.done && "line-through")}>{c.label}</span>
+                          <span className={cn("type-caption", c.done && "line-through")}>
+                            {c.label}
+                          </span>
                         </button>
                       </li>
                     ))}

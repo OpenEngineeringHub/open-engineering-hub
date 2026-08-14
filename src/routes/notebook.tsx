@@ -16,7 +16,8 @@ export const Route = createFileRoute("/notebook")({
       { title: "Notebook — Open Engineering Hub" },
       {
         name: "description",
-        content: "An Obsidian-style notebook: folders, tags, backlinks and a markdown editor for notes captured from lessons and labs.",
+        content:
+          "An Obsidian-style notebook: folders, tags, backlinks and a markdown editor for notes captured from lessons and labs.",
       },
       { property: "og:title", content: "Notebook — Open Engineering Hub" },
       {
@@ -71,7 +72,9 @@ function NotebookPage() {
                 onClick={() => setMobilePane(id)}
                 className={cn(
                   "inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-control type-nav transition-colors duration-150",
-                  mobilePane === id ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground",
+                  mobilePane === id
+                    ? "bg-elevated text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Icon className="size-3.5" strokeWidth={1.75} />
@@ -121,7 +124,12 @@ function NotebookPage() {
         </ResizablePanelGroup>
       </div>
 
-      <StatusBar wordCount={wordCount} charCount={charCount} tags={note.tags} saved={note.updated} />
+      <StatusBar
+        wordCount={wordCount}
+        charCount={charCount}
+        tags={note.tags}
+        saved={note.updated}
+      />
     </Workbench>
   );
 }

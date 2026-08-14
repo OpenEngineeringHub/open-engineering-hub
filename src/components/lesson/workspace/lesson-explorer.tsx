@@ -51,7 +51,10 @@ export function LessonExplorer({
                 className="flex w-full items-center gap-1 rounded-md px-1.5 py-1 text-left type-label transition-colors duration-150 hover:bg-elevated hover:text-foreground"
               >
                 <ChevronRight
-                  className={cn("size-3 shrink-0 transition-transform duration-150", open && "rotate-90")}
+                  className={cn(
+                    "size-3 shrink-0 transition-transform duration-150",
+                    open && "rotate-90",
+                  )}
                   strokeWidth={2.2}
                 />
                 <span className="truncate">{section.title}</span>
@@ -82,7 +85,10 @@ export function LessonExplorer({
                           ) : l.status === "active" ? (
                             <Dot className="size-3.5 shrink-0 text-accent" strokeWidth={6} />
                           ) : (
-                            <Circle className="size-3 shrink-0 text-border-strong" strokeWidth={2} />
+                            <Circle
+                              className="size-3 shrink-0 text-border-strong"
+                              strokeWidth={2}
+                            />
                           )}
                           <span className="min-w-0 flex-1 truncate">{l.title}</span>
                           <span className="shrink-0 type-cli text-muted-foreground/60 opacity-0 transition-opacity duration-150 group-hover:opacity-100">

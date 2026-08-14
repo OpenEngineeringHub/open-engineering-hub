@@ -25,7 +25,10 @@ export function TerminalChallenge() {
           <span className="text-primary">{c.prompt}</span>
           <span className="text-terminal-foreground/50"> ~ $ </span>
           {c.command}
-          <span aria-hidden className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-primary" />
+          <span
+            aria-hidden
+            className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-primary"
+          />
         </p>
 
         <div className="mt-3 rounded-control border border-border/60 bg-background/20 px-3 py-2">

@@ -48,7 +48,9 @@ export function FileBrowser() {
                 )}
                 <span className="truncate type-cli text-foreground">{f.path}</span>
               </span>
-              <span className={cn("hidden min-w-0 truncate type-caption sm:block")}>{f.message}</span>
+              <span className={cn("hidden min-w-0 truncate type-caption sm:block")}>
+                {f.message}
+              </span>
               <span className="shrink-0 type-cli text-muted-foreground">{f.time}</span>
             </li>
           ))}

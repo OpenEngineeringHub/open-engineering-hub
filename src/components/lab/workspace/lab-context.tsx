@@ -7,7 +7,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { labFiles, labTasks, labValidation, type ValidationCheck } from "@/lib/content/lab-workspace";
+import {
+  labFiles,
+  labTasks,
+  labValidation,
+  type ValidationCheck,
+} from "@/lib/content/lab-workspace";
 
 /** What the inspector should currently describe. */
 export type LabContextMode = "code" | "task" | "validation" | "debug";
@@ -149,7 +154,11 @@ export function LabProvider({ children }: { children: ReactNode }) {
           setJustCompleted(id);
           window.setTimeout(() => setJustCompleted((c) => (c === id ? null : c)), 900);
         }
-        return { ...t, done, ...(t.children ? { children: t.children.map((c) => ({ ...c, done })) } : {}) };
+        return {
+          ...t,
+          done,
+          ...(t.children ? { children: t.children.map((c) => ({ ...c, done })) } : {}),
+        };
       }),
     );
   }, []);
@@ -169,35 +178,32 @@ export function LabProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const run = useCallback(
-    (kind: "run" | "validate") => {
-      setRuns((r) => r + 1);
-      setRunState("running");
-      setRunProgress(0);
-      setMode("validation");
-      setLayoutState((l) => ({ ...l, dock: true }));
+  const run = useCallback((kind: "run" | "validate") => {
+    setRuns((r) => r + 1);
+    setRunState("running");
+    setRunProgress(0);
+    setMode("validation");
+    setLayoutState((l) => ({ ...l, dock: true }));
 
-      const started = Date.now();
-      const timer = window.setInterval(() => {
-        const pct = Math.min(100, ((Date.now() - started) / 1400) * 100);
-        setRunProgress(pct);
-        if (pct >= 100) {
-          window.clearInterval(timer);
-          setChecks((prev) =>
-            prev.map((c) => {
-              if (c.id === "v3")
-                return { ...c, state: "pass", ms: 9, actual: "2 106 blocks (33 696 tokens)" };
-              if (c.id === "v5" && kind === "validate")
-                return { ...c, state: "pass", ms: 3820, actual: "441 ms" };
-              return c;
-            }),
-          );
-          setRunState(kind === "validate" ? "passed" : "failed");
-        }
-      }, 60);
-    },
-    [],
-  );
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      const pct = Math.min(100, ((Date.now() - started) / 1400) * 100);
+      setRunProgress(pct);
+      if (pct >= 100) {
+        window.clearInterval(timer);
+        setChecks((prev) =>
+          prev.map((c) => {
+            if (c.id === "v3")
+              return { ...c, state: "pass", ms: 9, actual: "2 106 blocks (33 696 tokens)" };
+            if (c.id === "v5" && kind === "validate")
+              return { ...c, state: "pass", ms: 3820, actual: "441 ms" };
+            return c;
+          }),
+        );
+        setRunState(kind === "validate" ? "passed" : "failed");
+      }
+    }, 60);
+  }, []);
 
   const reset = useCallback(() => {
     setChecks(labValidation);

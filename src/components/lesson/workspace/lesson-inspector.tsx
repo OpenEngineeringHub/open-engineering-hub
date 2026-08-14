@@ -1,4 +1,14 @@
-import { Bookmark, Copy, Download, FlaskConical, Lightbulb, Maximize2, MessageSquare, Play, Sparkles } from "lucide-react";
+import {
+  Bookmark,
+  Copy,
+  Download,
+  FlaskConical,
+  Lightbulb,
+  Maximize2,
+  MessageSquare,
+  Play,
+  Sparkles,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLessonFocus } from "./lesson-focus";
 import { LessonToc } from "@/components/lesson/lesson-toc";
@@ -78,7 +88,9 @@ function DefaultView() {
           </div>
           <span className="shrink-0 type-cli text-muted-foreground">{activeLesson.progress}%</span>
         </div>
-        <p className="mt-2 type-caption">4 of 9 sections read · {activeLesson.readMinutes} min total</p>
+        <p className="mt-2 type-caption">
+          4 of 9 sections read · {activeLesson.readMinutes} min total
+        </p>
       </Group>
 
       <Group label="Bookmarks">
@@ -139,7 +151,9 @@ function FocusView({ onOpenMentor }: { onOpenMentor: () => void }) {
                 Explain this code
               </Action>
               <Action icon={Copy}>Copy snippet</Action>
-              <Action icon={Play} hint="⌘↵">Run in lab</Action>
+              <Action icon={Play} hint="⌘↵">
+                Run in lab
+              </Action>
               <Action icon={FlaskConical}>Open in Labs</Action>
             </>
           )}
@@ -153,13 +167,17 @@ function FocusView({ onOpenMentor }: { onOpenMentor: () => void }) {
           {focus.kind === "quiz" && (
             <>
               <Action icon={Lightbulb}>Reveal hint</Action>
-              <Action icon={Sparkles} onClick={onOpenMentor}>Ask the mentor</Action>
+              <Action icon={Sparkles} onClick={onOpenMentor}>
+                Ask the mentor
+              </Action>
               <Action icon={MessageSquare}>Open discussion</Action>
             </>
           )}
           {(focus.kind === "section" || focus.kind === "note") && (
             <>
-              <Action icon={Bookmark} hint="B">Bookmark section</Action>
+              <Action icon={Bookmark} hint="B">
+                Bookmark section
+              </Action>
               <Action icon={Sparkles} onClick={onOpenMentor} hint="⌘I">
                 Explain in simpler terms
               </Action>

@@ -44,7 +44,10 @@ export function FilesPane({
         <p className="mb-1.5 type-label">Folders</p>
         <ul className="mb-4 grid gap-0.5">
           {noteFolders.map((f) => (
-            <li key={f.id} className="flex items-center justify-between gap-2 rounded-md px-2 py-1 type-nav text-muted-foreground transition-colors duration-150 hover:bg-elevated hover:text-foreground">
+            <li
+              key={f.id}
+              className="flex items-center justify-between gap-2 rounded-md px-2 py-1 type-nav text-muted-foreground transition-colors duration-150 hover:bg-elevated hover:text-foreground"
+            >
               <span className="min-w-0 truncate">{f.label}</span>
               <span className="shrink-0 type-cli text-muted-foreground">{f.count}</span>
             </li>
@@ -85,7 +88,15 @@ export function FilesPane({
   );
 }
 
-function NoteRow({ note, active, onSelect }: { note: Note; active: boolean; onSelect: (id: string) => void }) {
+function NoteRow({
+  note,
+  active,
+  onSelect,
+}: {
+  note: Note;
+  active: boolean;
+  onSelect: (id: string) => void;
+}) {
   return (
     <button
       type="button"
@@ -93,7 +104,9 @@ function NoteRow({ note, active, onSelect }: { note: Note; active: boolean; onSe
       aria-current={active ? "true" : undefined}
       className={cn(
         "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-150",
-        active ? "bg-elevated text-foreground" : "text-muted-foreground hover:bg-elevated/60 hover:text-foreground",
+        active
+          ? "bg-elevated text-foreground"
+          : "text-muted-foreground hover:bg-elevated/60 hover:text-foreground",
       )}
     >
       <span className="min-w-0 truncate type-nav">{note.title}</span>

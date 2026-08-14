@@ -14,7 +14,9 @@ export function LessonToc({ items }: { items: { id: string; label: string }[] })
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting);
         if (visible.length > 0) {
-          const top = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+          const top = visible.sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+          )[0];
           if (top) setActiveId(top.target.id);
         }
       },

@@ -19,7 +19,10 @@ export function LessonNav({ activeId, onNavigate }: { activeId: string; onNaviga
               className="flex w-full items-center gap-1.5 py-1 text-left type-label transition-colors duration-150 hover:text-foreground"
             >
               <ChevronRight
-                className={cn("size-3 shrink-0 transition-transform duration-150", !isCollapsed && "rotate-90")}
+                className={cn(
+                  "size-3 shrink-0 transition-transform duration-150",
+                  !isCollapsed && "rotate-90",
+                )}
                 strokeWidth={2}
               />
               {section.title}
@@ -46,10 +49,15 @@ export function LessonNav({ activeId, onNavigate }: { activeId: string; onNaviga
                         ) : l.status === "active" ? (
                           <Play className="size-3.5 shrink-0 text-accent" strokeWidth={2} />
                         ) : (
-                          <Circle className="size-3.5 shrink-0 text-border-strong" strokeWidth={2} />
+                          <Circle
+                            className="size-3.5 shrink-0 text-border-strong"
+                            strokeWidth={2}
+                          />
                         )}
                         <span className="min-w-0 flex-1 truncate">{l.title}</span>
-                        <span className="shrink-0 type-cli text-muted-foreground">{l.minutes}m</span>
+                        <span className="shrink-0 type-cli text-muted-foreground">
+                          {l.minutes}m
+                        </span>
                       </a>
                     </li>
                   );

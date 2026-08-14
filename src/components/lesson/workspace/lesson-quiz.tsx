@@ -39,7 +39,9 @@ function Question({ q }: { q: (typeof lessonQuestions)[number] }) {
               className={cn(
                 "flex items-center gap-3 rounded-control border px-3 py-2 text-left type-doc-body transition-colors duration-150",
                 !submitted && picked === i && "border-primary/60 bg-primary/5 text-foreground",
-                !submitted && picked !== i && "border-border hover:border-border-strong hover:bg-elevated/60",
+                !submitted &&
+                  picked !== i &&
+                  "border-border hover:border-border-strong hover:bg-elevated/60",
                 correct && "border-primary/60 bg-primary/10 text-primary",
                 wrong && "border-danger/60 bg-danger/10 text-danger",
               )}

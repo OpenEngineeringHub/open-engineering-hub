@@ -39,7 +39,10 @@ export function LessonMentor({ onClose }: { onClose: () => void }) {
       <div className="scroll-region min-h-0 flex-1 px-3 py-4">
         <ul className="grid gap-4">
           {thread.map((m, i) => (
-            <li key={i} className={cn("min-w-0", m.role === "mentor" && "border-l border-border pl-3")}>
+            <li
+              key={i}
+              className={cn("min-w-0", m.role === "mentor" && "border-l border-border pl-3")}
+            >
               <p className="type-body text-foreground/85">{m.body}</p>
             </li>
           ))}

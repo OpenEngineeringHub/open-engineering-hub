@@ -299,10 +299,7 @@ export function CodeBlock({
 
   return (
     <figure
-      className={cn(
-        "overflow-hidden rounded-card border border-border bg-terminal",
-        className,
-      )}
+      className={cn("overflow-hidden rounded-card border border-border bg-terminal", className)}
     >
       <figcaption className="flex items-center gap-2 border-b border-border/60 px-3 py-1.5">
         <span className="type-cli text-terminal-foreground/50">{filename ?? language}</span>
@@ -311,7 +308,11 @@ export function CodeBlock({
           onClick={copy}
           className="ml-auto inline-flex h-6 items-center gap-1.5 rounded-md border border-border/60 px-2 type-cli text-terminal-foreground/70 transition-colors duration-150 hover:bg-elevated/30 hover:text-terminal-foreground"
         >
-          {copied ? <Check className="size-3" strokeWidth={2} /> : <Copy className="size-3" strokeWidth={2} />}
+          {copied ? (
+            <Check className="size-3" strokeWidth={2} />
+          ) : (
+            <Copy className="size-3" strokeWidth={2} />
+          )}
           {copied ? "copied" : "copy"}
         </button>
       </figcaption>

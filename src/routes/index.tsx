@@ -1,102 +1,110 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { WorkspacePage } from "@/components/workspace/workspace-page";
-import { Module } from "@/components/workspace/module";
-import { CurrentMission } from "@/components/workspace/current-mission";
-import { QuickActions } from "@/components/workspace/quick-actions";
-import { RecentLabs } from "@/components/workspace/recent-labs";
-import { EngineeringGraph } from "@/components/workspace/engineering-graph";
-import { ResearchFeed } from "@/components/workspace/research-feed";
-import { TerminalChallenge } from "@/components/workspace/terminal-challenge";
-import { ContinueProjects } from "@/components/workspace/continue-projects";
-import { LearningStats } from "@/components/workspace/learning-stats";
+import { createFileRoute } from "@tanstack/react-router";
+import { useUserStore, ACHIEVEMENT_DEFINITIONS } from "@/store/user-store";
+import { ContinueLearning } from "@/components/home/continue-learning";
+import { CourseCatalog } from "@/components/home/course-catalog";
+import { Page } from "@/components/layout/page";
+import { Award, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Workspace — Open Engineering Hub" },
+      { title: "Home — Open Engineering Hub" },
       {
         name: "description",
         content:
-          "Your engineering operating system: current mission, labs, engineering graph, research feed and today's terminal challenge.",
+          "Build real engineering skills. Enroll in Inference Engineering, Systems, CUDA and more.",
       },
-      { property: "og:title", content: "Workspace — Open Engineering Hub" },
+      { property: "og:title", content: "Open Engineering Hub" },
       {
         property: "og:description",
-        content:
-          "Learn engineering by building: CLI, interactive labs, simulations, projects, debugging and research.",
+        content: "Master engineering by building real systems.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Workspace,
+  component: HomePage,
 });
 
-function Workspace() {
+function HomePage() {
+  const profile = useUserStore((s) => s.profile);
+  const enrollments = useUserStore((s) => s.enrollments);
+  const getTotalXP = useUserStore((s) => s.getTotalXP);
+  const userAchievements = useUserStore((s) => s.userAchievements);
+
+  const hasEnrollments = enrollments.length > 0;
+  const totalXP = getTotalXP();
+  const recentAchievements = userAchievements.slice(-3).reverse();
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
   return (
-    <WorkspacePage>
-      <header className="mb-10">
-        <p className="type-label">Continue building</p>
-        <h1 className="mt-2 type-display text-foreground">Inference Engineering</h1>
+    <Page measure="doc">
+      {/* Header */}
+      <header className="mb-8">
+        <p className="type-label">{greeting}</p>
+        <h1 className="mt-1 text-2xl font-semibold text-foreground">
+          {profile?.name ?? "Engineer"}
+        </h1>
+
+        {/* Quick stats (only shown if any XP) */}
+        {totalXP > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 py-1.5 text-xs">
+              <Zap className="size-3.5 text-primary" />
+              <span className="font-mono font-medium text-foreground">{totalXP}</span>
+              <span className="text-muted-foreground">XP</span>
+            </div>
+            {recentAchievements.map((ua) => {
+              const def = ACHIEVEMENT_DEFINITIONS[ua.achievementId];
+              return (
+                <div
+                  key={ua.achievementId}
+                  className="flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 py-1.5 text-xs"
+                >
+                  <span>{def.icon}</span>
+                  <span className="text-muted-foreground">{def.title}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </header>
 
       <div className="space-y-10">
-        <Module label="Current mission">
-          <CurrentMission />
-        </Module>
+        {/* Continue learning (if enrolled) */}
+        {hasEnrollments && (
+          <section>
+            <h2 className="type-label mb-4">Continue learning</h2>
+            <ContinueLearning />
+          </section>
+        )}
 
-        <Module label="Quick actions">
-          <QuickActions />
-        </Module>
+        {/* Empty state achievements (if no activity yet) */}
+        {!hasEnrollments && (
+          <div className="rounded-xl border border-dashed border-border p-6 text-center">
+            <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full border border-border bg-elevated">
+              <Award className="size-5 text-muted-foreground" strokeWidth={1.75} />
+            </div>
+            <p className="text-sm font-medium text-foreground">Start your engineering journey</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Enroll in a course below to begin earning XP and unlocking achievements.
+            </p>
+          </div>
+        )}
 
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-          <Module label="Recent labs" action={<ModuleLink to="/labs">All labs</ModuleLink>}>
-            <RecentLabs />
-          </Module>
-
-          <Module
-            label="Engineering path"
-            action={<ModuleLink to="/roadmap">Roadmap</ModuleLink>}
-          >
-            <EngineeringGraph />
-          </Module>
-        </div>
-
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
-          <Module
-            label="Research feed"
-            action={<ModuleLink to="/research">Open research</ModuleLink>}
-          >
-            <ResearchFeed />
-          </Module>
-
-          <Module label="Today's terminal challenge" className="flex flex-col">
-            <TerminalChallenge />
-          </Module>
-        </div>
-
-        <Module
-          label="Continue projects"
-          action={<ModuleLink to="/projects">All projects</ModuleLink>}
-        >
-          <ContinueProjects />
-        </Module>
-
-        <Module label="Learning stats" action={<ModuleLink to="/progress">Progress</ModuleLink>}>
-          <LearningStats />
-        </Module>
+        {/* Course catalog */}
+        <section>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="type-label">
+              {hasEnrollments ? "Engineering Courses" : "Explore Courses"}
+            </h2>
+          </div>
+          <CourseCatalog />
+        </section>
       </div>
-    </WorkspacePage>
-  );
-}
-
-function ModuleLink({ to, children }: { to: string; children: React.ReactNode }) {
-  return (
-    <Link
-      to={to}
-      className="type-caption transition-colors duration-150 hover:text-foreground"
-    >
-      {children}
-    </Link>
+    </Page>
   );
 }

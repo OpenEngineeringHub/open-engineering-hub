@@ -65,7 +65,11 @@ export const activeLab = {
     "Verify with a 3-minute load test",
   ],
   tasks: [
-    { id: "t1", label: "Read config.json and record hidden_size, num_kv_heads, layers", done: true },
+    {
+      id: "t1",
+      label: "Read config.json and record hidden_size, num_kv_heads, layers",
+      done: true,
+    },
     { id: "t2", label: "Compute bytes/token for FP16 KV", done: true },
     { id: "t3", label: "Set --gpu-memory-utilization and --max-model-len", done: false },
     { id: "t4", label: "Run the load generator at 128 streams", done: false },
@@ -110,11 +114,23 @@ llm = LLM(
     enable_prefix_caching=True,
 )`,
   logs: [
-    { t: "12:04:01", level: "info" as const, msg: "loading weights meta-llama/Llama-3.1-8B-Instruct" },
+    {
+      t: "12:04:01",
+      level: "info" as const,
+      msg: "loading weights meta-llama/Llama-3.1-8B-Instruct",
+    },
     { t: "12:04:26", level: "info" as const, msg: "model weights took 15.02 GiB" },
     { t: "12:04:27", level: "info" as const, msg: "# GPU blocks: 1 842, # CPU blocks: 2 048" },
-    { t: "12:05:10", level: "warn" as const, msg: "Sequence group cmpl-91 preempted by PreemptionMode.RECOMPUTE" },
-    { t: "12:05:11", level: "error" as const, msg: "preempted_requests=14 exceeds allowed threshold 0" },
+    {
+      t: "12:05:10",
+      level: "warn" as const,
+      msg: "Sequence group cmpl-91 preempted by PreemptionMode.RECOMPUTE",
+    },
+    {
+      t: "12:05:11",
+      level: "error" as const,
+      msg: "preempted_requests=14 exceeds allowed threshold 0",
+    },
   ],
   expected: [
     "kv_bytes_per_token = 131072",

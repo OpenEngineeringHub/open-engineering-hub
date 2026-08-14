@@ -15,22 +15,63 @@ import { labFiles, type LabFile } from "@/lib/content/lab-workspace";
 import { useLab } from "./lab-context";
 
 const KEYWORDS = new Set([
-  "from", "import", "as", "def", "return", "if", "else", "elif", "for", "while", "class",
-  "None", "True", "False", "and", "or", "not", "in", "is", "try", "except", "with",
-  "lambda", "pass", "raise", "yield", "async", "await",
+  "from",
+  "import",
+  "as",
+  "def",
+  "return",
+  "if",
+  "else",
+  "elif",
+  "for",
+  "while",
+  "class",
+  "None",
+  "True",
+  "False",
+  "and",
+  "or",
+  "not",
+  "in",
+  "is",
+  "try",
+  "except",
+  "with",
+  "lambda",
+  "pass",
+  "raise",
+  "yield",
+  "async",
+  "await",
 ]);
 
 function tokenize(line: string) {
   const nodes: ReactNode[] = [];
-  const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d[\d_.]*\b)|([A-Za-z_][A-Za-z0-9_]*)|(\s+)|(.)/g;
+  const re =
+    /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d[\d_.]*\b)|([A-Za-z_][A-Za-z0-9_]*)|(\s+)|(.)/g;
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(line))) {
     const [, comment, str, num, word, space, other] = m;
     const k = i++;
-    if (comment) nodes.push(<span key={k} className="text-terminal-foreground/40">{comment}</span>);
-    else if (str) nodes.push(<span key={k} className="text-primary">{str}</span>);
-    else if (num) nodes.push(<span key={k} className="text-accent">{num}</span>);
+    if (comment)
+      nodes.push(
+        <span key={k} className="text-terminal-foreground/40">
+          {comment}
+        </span>,
+      );
+    else if (str)
+      nodes.push(
+        <span key={k} className="text-primary">
+          {str}
+        </span>,
+      );
+    else if (num)
+      nodes.push(
+        <span key={k} className="text-accent">
+          {num}
+        </span>,
+      );
     else if (word)
       nodes.push(
         <span key={k} className={KEYWORDS.has(word) ? "text-info" : "text-terminal-foreground/90"}>
@@ -74,7 +115,9 @@ export function LabEditor() {
                 <button type="button" onClick={() => openFile(p)} className="max-w-[16ch] truncate">
                   {f.path}
                 </button>
-                {f.git === "modified" && <CircleDot className="size-2.5 shrink-0 text-warning" strokeWidth={3} />}
+                {f.git === "modified" && (
+                  <CircleDot className="size-2.5 shrink-0 text-warning" strokeWidth={3} />
+                )}
                 <button
                   type="button"
                   aria-label={`Close ${f.path}`}
@@ -89,8 +132,17 @@ export function LabEditor() {
         </div>
         <div className="flex shrink-0 items-center gap-0.5 px-2">
           <IconBtn label="Find" onClick={() => setSearchOpen((s) => !s)} icon={Search} />
-          <IconBtn label="Split editor" onClick={() => toggle("split")} icon={SplitSquareHorizontal} active={layout.split} />
-          <IconBtn label="Copy file" onClick={() => void navigator.clipboard?.writeText(file.code)} icon={Copy} />
+          <IconBtn
+            label="Split editor"
+            onClick={() => toggle("split")}
+            icon={SplitSquareHorizontal}
+            active={layout.split}
+          />
+          <IconBtn
+            label="Copy file"
+            onClick={() => void navigator.clipboard?.writeText(file.code)}
+            icon={Copy}
+          />
           <IconBtn label="Download" onClick={() => undefined} icon={Download} />
           <IconBtn label="Fullscreen" onClick={() => toggle("inspector")} icon={Maximize2} />
         </div>
@@ -124,7 +176,12 @@ export function LabEditor() {
             aria-label="Replace"
             className="hidden min-w-0 flex-1 bg-transparent type-cli text-foreground outline-none placeholder:text-muted-foreground sm:block"
           />
-          <button type="button" onClick={() => setSearchOpen(false)} aria-label="Close find" className="text-muted-foreground hover:text-foreground">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(false)}
+            aria-label="Close find"
+            className="text-muted-foreground hover:text-foreground"
+          >
             <X className="size-3.5" strokeWidth={2} />
           </button>
         </div>
@@ -197,7 +254,9 @@ function EditorPane({
                   aria-hidden
                   className={cn(
                     "mt-1.5 h-4 w-0.5 shrink-0 rounded-full",
-                    file.git === "modified" && n > 10 && n < 16 ? "bg-warning/70" : "bg-transparent",
+                    file.git === "modified" && n > 10 && n < 16
+                      ? "bg-warning/70"
+                      : "bg-transparent",
                     file.git === "added" && "bg-primary/60",
                   )}
                 />
@@ -214,7 +273,9 @@ function EditorPane({
                 <p
                   className={cn(
                     "ml-[4.25rem] mr-3 border-l-2 py-0.5 pl-2 type-caption",
-                    d.level === "error" ? "border-danger text-danger" : "border-warning text-warning",
+                    d.level === "error"
+                      ? "border-danger text-danger"
+                      : "border-warning text-warning",
                   )}
                 >
                   {d.message}
@@ -226,7 +287,10 @@ function EditorPane({
       </div>
 
       {/* Minimap */}
-      <div aria-hidden className="hidden w-14 shrink-0 border-l border-border/40 px-1.5 py-2 xl:block">
+      <div
+        aria-hidden
+        className="hidden w-14 shrink-0 border-l border-border/40 px-1.5 py-2 xl:block"
+      >
         {lines.map((line, i) => (
           <div
             key={i}
@@ -259,7 +323,9 @@ function IconBtn({
       onClick={onClick}
       className={cn(
         "rounded-md p-1.5 transition-colors duration-150",
-        active ? "bg-elevated text-foreground" : "text-muted-foreground hover:bg-elevated hover:text-foreground",
+        active
+          ? "bg-elevated text-foreground"
+          : "text-muted-foreground hover:bg-elevated hover:text-foreground",
       )}
     >
       <Icon className="size-3.5" strokeWidth={1.9} />

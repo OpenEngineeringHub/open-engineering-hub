@@ -31,7 +31,11 @@ export function ContributionHeatmap({ data }: { data: number[][] }) {
       <div className="inline-flex min-w-full gap-3">
         <div className="flex shrink-0 flex-col gap-[3px] pt-[18px]" style={{ gap: GAP }}>
           {DAY_LABELS.map((d, i) => (
-            <span key={i} className="type-cli text-muted-foreground" style={{ height: CELL, lineHeight: `${CELL}px` }}>
+            <span
+              key={i}
+              className="type-cli text-muted-foreground"
+              style={{ height: CELL, lineHeight: `${CELL}px` }}
+            >
               {d}
             </span>
           ))}
@@ -43,11 +47,7 @@ export function ContributionHeatmap({ data }: { data: number[][] }) {
               const show = m !== lastMonth;
               if (show) lastMonth = m;
               return (
-                <span
-                  key={w}
-                  className="type-cli text-muted-foreground"
-                  style={{ width: CELL }}
-                >
+                <span key={w} className="type-cli text-muted-foreground" style={{ width: CELL }}>
                   {show ? m : ""}
                 </span>
               );

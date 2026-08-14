@@ -1,12 +1,7 @@
 import { AlertTriangle, Check, ChevronRight, CircleDashed, Gauge, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProgressBar, StatusChip } from "@/components/common/primitives";
-import {
-  labDebug,
-  labMetrics,
-  labScores,
-  type Metric,
-} from "@/lib/content/lab-workspace";
+import { labDebug, labMetrics, labScores, type Metric } from "@/lib/content/lab-workspace";
 import { useLab } from "./lab-context";
 
 /** Right panel — never static: it describes whatever the engineer is doing. */
@@ -25,7 +20,9 @@ export function LabInspector() {
             aria-pressed={mode === m}
             className={cn(
               "h-6 rounded-md px-2 type-cli capitalize transition-colors duration-150",
-              mode === m ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground",
+              mode === m
+                ? "bg-elevated text-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {m}
@@ -37,13 +34,16 @@ export function LabInspector() {
         {mode === "code" && (
           <div className="grid gap-5">
             <Group title="Diagnostics">
-              <Diagnostic level="error" text="max_model_len 2048 × 128 seqs needs 32 GiB; 23.1 GiB free." />
+              <Diagnostic
+                level="error"
+                text="max_model_len 2048 × 128 seqs needs 32 GiB; 23.1 GiB free."
+              />
               <Diagnostic level="warn" text="gpu_memory_utilization 0.90 leaves 4 GiB unusable." />
             </Group>
             <Group title="Suggestions">
               <p className="type-body text-foreground/80">
-                Set <code className="rounded bg-elevated px-1 type-cli">kv_cache_dtype="fp8"</code> to halve the
-                per-token footprint before shortening context.
+                Set <code className="rounded bg-elevated px-1 type-cli">kv_cache_dtype="fp8"</code>{" "}
+                to halve the per-token footprint before shortening context.
               </p>
             </Group>
             <Group title="Runtime">
@@ -84,7 +84,9 @@ export function LabInspector() {
               </pre>
             </Group>
             <Group title="Engineering insight">
-              <p className="border-l-2 border-accent pl-3 type-body text-foreground/80">{task.insight}</p>
+              <p className="border-l-2 border-accent pl-3 type-body text-foreground/80">
+                {task.insight}
+              </p>
             </Group>
             <Group title="Common mistakes">
               <ul className="grid gap-1.5">
@@ -129,12 +131,24 @@ export function LabInspector() {
                   <li key={c.id}>
                     <details className="group rounded-control px-1.5 py-1 hover:bg-elevated/50">
                       <summary className="flex cursor-pointer list-none items-start gap-2">
-                        {c.state === "pass" && <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.6} />}
-                        {c.state === "fail" && <X className="mt-0.5 size-3.5 shrink-0 text-danger" strokeWidth={2.6} />}
-                        {c.state === "pending" && (
-                          <CircleDashed className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" strokeWidth={2} />
+                        {c.state === "pass" && (
+                          <Check
+                            className="mt-0.5 size-3.5 shrink-0 text-primary"
+                            strokeWidth={2.6}
+                          />
                         )}
-                        <span className="min-w-0 flex-1 type-body text-foreground/85">{c.label}</span>
+                        {c.state === "fail" && (
+                          <X className="mt-0.5 size-3.5 shrink-0 text-danger" strokeWidth={2.6} />
+                        )}
+                        {c.state === "pending" && (
+                          <CircleDashed
+                            className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
+                            strokeWidth={2}
+                          />
+                        )}
+                        <span className="min-w-0 flex-1 type-body text-foreground/85">
+                          {c.label}
+                        </span>
                         <span className="shrink-0 type-cli text-muted-foreground">{c.ms}ms</span>
                       </summary>
                       <div className="mt-1.5 grid gap-1 border-l border-border pl-3">
@@ -156,7 +170,10 @@ export function LabInspector() {
                       <span className="type-caption">{s.label}</span>
                       <span className="type-cli text-foreground">{s.value}</span>
                     </div>
-                    <ProgressBar value={s.value} tone={s.tone === "primary" ? "primary" : "accent"} />
+                    <ProgressBar
+                      value={s.value}
+                      tone={s.tone === "primary" ? "primary" : "accent"}
+                    />
                   </div>
                 ))}
               </div>
@@ -185,7 +202,10 @@ export function LabInspector() {
               <ul className="grid gap-1">
                 {labDebug.callStack.map((f) => (
                   <li key={f} className="flex items-start gap-1.5 type-cli text-foreground/80">
-                    <ChevronRight className="mt-0.5 size-3 shrink-0 text-muted-foreground" strokeWidth={2} />
+                    <ChevronRight
+                      className="mt-0.5 size-3 shrink-0 text-muted-foreground"
+                      strokeWidth={2}
+                    />
                     {f}
                   </li>
                 ))}
@@ -199,7 +219,12 @@ export function LabInspector() {
             <Group title="Breakpoints">
               {labDebug.breakpoints.map((b) => (
                 <p key={`${b.file}:${b.line}`} className="flex items-center gap-2 type-cli">
-                  <span className={cn("size-2 rounded-full", b.enabled ? "bg-danger" : "bg-border-strong")} />
+                  <span
+                    className={cn(
+                      "size-2 rounded-full",
+                      b.enabled ? "bg-danger" : "bg-border-strong",
+                    )}
+                  />
                   {b.file}:{b.line}
                 </p>
               ))}
@@ -262,9 +287,17 @@ export function MetricRow({ metric }: { metric: Metric }) {
     <div>
       <div className="flex items-baseline justify-between gap-2">
         <span className="type-caption">{metric.label}</span>
-        <span className={cn("type-cli", metric.ok ? "text-foreground" : "text-warning")}>{metric.value}</span>
+        <span className={cn("type-cli", metric.ok ? "text-foreground" : "text-warning")}>
+          {metric.value}
+        </span>
       </div>
-      <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="mt-1 h-7 w-full" role="img" aria-label={`${metric.label} history`}>
+      <svg
+        viewBox="0 0 100 30"
+        preserveAspectRatio="none"
+        className="mt-1 h-7 w-full"
+        role="img"
+        aria-label={`${metric.label} history`}
+      >
         <polyline
           points={points}
           fill="none"
@@ -278,7 +311,10 @@ export function MetricRow({ metric }: { metric: Metric }) {
             cx={(i / (metric.series.length - 1)) * 100}
             cy={28 - (v / max) * 24}
             r={1.6}
-            className={cn("opacity-0 hover:opacity-100", metric.ok ? "fill-primary" : "fill-warning")}
+            className={cn(
+              "opacity-0 hover:opacity-100",
+              metric.ok ? "fill-primary" : "fill-warning",
+            )}
           >
             <title>{`${metric.label}: ${v}`}</title>
           </circle>

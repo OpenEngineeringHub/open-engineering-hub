@@ -48,7 +48,9 @@ function LabFrame() {
         if (side === "sidebar") {
           setLayout({ sidebarWidth: Math.min(420, Math.max(216, ev.clientX - 56)) });
         } else {
-          setLayout({ inspectorWidth: Math.min(480, Math.max(248, window.innerWidth - ev.clientX)) });
+          setLayout({
+            inspectorWidth: Math.min(480, Math.max(248, window.innerWidth - ev.clientX)),
+          });
         }
       };
       const up = () => {
@@ -150,9 +152,26 @@ function LabFrame() {
           {runState}
         </span>
 
-        <Toggle icon={Bug} label="Debug" active={mode === "debug"} onClick={() => setMode("debug")} />
-        <Toggle icon={PanelBottom} label="Panel" hint="⌘J" active={layout.dock} onClick={() => toggle("dock")} />
-        <Toggle icon={Sparkles} label="AI" hint="⌘I" active={layout.assistant} onClick={() => toggle("assistant")} />
+        <Toggle
+          icon={Bug}
+          label="Debug"
+          active={mode === "debug"}
+          onClick={() => setMode("debug")}
+        />
+        <Toggle
+          icon={PanelBottom}
+          label="Panel"
+          hint="⌘J"
+          active={layout.dock}
+          onClick={() => toggle("dock")}
+        />
+        <Toggle
+          icon={Sparkles}
+          label="AI"
+          hint="⌘I"
+          active={layout.assistant}
+          onClick={() => toggle("assistant")}
+        />
         <Toggle
           icon={PanelRight}
           label="Context"
@@ -240,10 +259,7 @@ function LabFrame() {
         </SheetContent>
       </Sheet>
 
-      <Sheet
-        open={isMobile && layout.inspector}
-        onOpenChange={(o) => setLayout({ inspector: o })}
-      >
+      <Sheet open={isMobile && layout.inspector} onOpenChange={(o) => setLayout({ inspector: o })}>
         <SheetContent side="bottom" className="h-[72vh] p-0 lg:hidden">
           <SheetHeader className="px-3 py-2">
             <SheetTitle className="type-label">Context</SheetTitle>
@@ -264,7 +280,8 @@ function LabFrame() {
       </Sheet>
 
       <div className="sr-only" aria-live="polite">
-        Run state {runState}. {labShortcuts.map((s) => `${s.keys.join(" ")} ${s.action}.`).join(" ")}
+        Run state {runState}.{" "}
+        {labShortcuts.map((s) => `${s.keys.join(" ")} ${s.action}.`).join(" ")}
       </div>
       <div className="hidden">
         {labShortcuts.map((s) => (

@@ -105,7 +105,8 @@ function Question({ q }: { q: (typeof lessonQuestions)[number] }) {
       <p className="type-prose text-foreground">{q.prompt}</p>
       <div className="mt-3 grid gap-1.5">
         {q.options.map((o, i) => {
-          const state = picked === null ? "idle" : i === q.answer ? "correct" : picked === i ? "wrong" : "idle";
+          const state =
+            picked === null ? "idle" : i === q.answer ? "correct" : picked === i ? "wrong" : "idle";
           return (
             <button
               key={o}
