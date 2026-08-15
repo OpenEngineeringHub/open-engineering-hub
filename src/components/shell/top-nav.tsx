@@ -118,6 +118,21 @@ export function TopNav() {
       className="z-30 flex shrink-0 items-center gap-3 border-b border-border bg-surface px-3"
       style={{ height: "var(--shell-topbar-height)" }}
     >
+      {/* Desktop sidebar toggle button */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label="Toggle Navigation Drawer"
+            onClick={() => useAppStore.getState().toggleSidebar()}
+            className="hidden md:inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-elevated hover:text-foreground"
+          >
+            <Menu className="size-4" strokeWidth={1.75} />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Toggle Menu (☰)</TooltipContent>
+      </Tooltip>
+
       <MobileNavSheet
         trigger={
           <button

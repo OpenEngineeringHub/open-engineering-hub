@@ -26,6 +26,11 @@ export const inferenceEngineeringCourse: Course = {
   ],
   pathSections: [
     {
+      id: "setup",
+      title: "00 Environment Setup",
+      chapterIds: ["ch-00"],
+    },
+    {
       id: "foundations",
       title: "01 Foundations",
       chapterIds: ["ch-01", "ch-02"],

@@ -144,187 +144,428 @@ export function LabActivityView({ activity, courseId, chapterId, onComplete }: P
 
   const passedCount = verifiedTaskIds.length;
 
+  const activeTaskObj = activity.tasks.find((t) => t.id === expandedTask) ?? activity.tasks[0]!;
+  const activeTaskState = taskStates[activeTaskObj.id]!;
+
+  const [activeConsoleTab, setActiveConsoleTab] = useState<"verify" | "terminal" | "mentor">("verify");
+  const [mentorInput, setMentorInput] = useState("");
+  const [mentorChat, setMentorChat] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
+    {
+      role: "assistant",
+      text: `Hello! I'm your OEH AI Mentor for "${activity.title}". Ask me any diagnostic question about your code, test failures, or TTFT measurements!`,
+    },
+  ]);
+  const [isAskingMentor, setIsAskingMentor] = useState(false);
+
+  async function handleAskMentor() {
+    if (!mentorInput.trim() || isAskingMentor) return;
+    const userQ = mentorInput.trim();
+    setMentorInput("");
+    setMentorChat((prev) => [...prev, { role: "user", text: userQ }]);
+    setIsAskingMentor(true);
+
+    try {
+      const res = await fetch("http://localhost:8787/api/mentor/help", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          task_id: activity.oehTaskId ?? activity.id,
+          task_title: activity.title,
+          user_prompt: userQ,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { guidance: string };
+        setMentorChat((prev) => [...prev, { role: "assistant", text: data.guidance }]);
+      } else {
+        setMentorChat((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            text: `💡 Mentor Hint: Check your local service processes and run 'oeh verify' in your terminal.`,
+          },
+        ]);
+      }
+    } catch {
+      setMentorChat((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          text: `💡 Mentor Hint: Ensure your service is active on localhost. Run 'oeh doctor' to check dependencies.`,
+        },
+      ]);
+    } finally {
+      setIsAskingMentor(false);
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-2xl">
-      {/* ── Header ── */}
-      <div className="mb-5 flex items-center gap-2">
-        <span className="rounded-md border border-orange-400/20 bg-orange-400/10 px-2 py-0.5 text-xs font-medium text-orange-400">
-          ⚡ Lab
-        </span>
-        <span className="text-xs text-muted-foreground">~{activity.estimateMinutes} min</span>
-        <div className="ml-auto flex items-center gap-2">
-          {currentMultiplier < 1.0 && !isDone && (
-            <span className="rounded-md border border-yellow-400/20 bg-yellow-400/10 px-2 py-0.5 text-xs font-mono text-yellow-400">
-              ×{currentMultiplier} XP
+    <div className="w-full max-w-7xl mx-auto px-2 py-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* ─── LEFT PANEL: Learn & Task Progression (col-span-6) ─── */}
+        <div className="lg:col-span-6 space-y-4">
+          {/* Header info */}
+          <div className="flex items-center gap-2">
+            <span className="rounded-md border border-orange-400/20 bg-orange-400/10 px-2 py-0.5 text-xs font-semibold text-orange-400">
+              ⚡ Lab
             </span>
-          )}
-          <span className="text-xs text-muted-foreground">
-            +{Math.round(activity.xp * (isDone ? xpMultiplier : currentMultiplier))} XP
-          </span>
-        </div>
-      </div>
-
-      <h1 className="mb-2 text-xl font-bold text-foreground">{activity.title}</h1>
-
-      {/* ── Mission ── */}
-      <div className="mb-5 rounded-xl border border-orange-400/20 bg-orange-400/5 p-4">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-orange-400">
-          Mission
-        </p>
-        <p className="text-sm text-foreground leading-relaxed">{activity.mission}</p>
-      </div>
-
-      {/* ── OEH Workspace Connect (CLI) ── */}
-      {activity.oehTaskId && (
-        <div className="mb-5">
-          <WorkspaceConnect
-            taskId={activity.oehTaskId}
-            taskType="lab"
-            taskTitle={activity.title}
-          />
-        </div>
-      )}
-
-      {/* ── XP Multiplier Info ── */}
-      {!isDone && (
-        <div className="mb-5 rounded-xl border border-border bg-elevated/40 p-3">
-          <div className="flex items-start gap-2">
-            <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">Proof-of-skill system:</span>{" "}
-                Each task must be verified. Using hints reduces your XP multiplier:{" "}
-                <span className="font-mono text-primary">No hints = ×1.0</span>{" "}
-                →{" "}
-                <span className="font-mono text-yellow-400">Solution = ×0.5</span>
-              </p>
+            <span className="text-xs text-muted-foreground">~{activity.estimateMinutes} min</span>
+            <div className="ml-auto flex items-center gap-2">
+              {currentMultiplier < 1.0 && !isDone && (
+                <span className="rounded-md border border-yellow-400/20 bg-yellow-400/10 px-2 py-0.5 text-xs font-mono text-yellow-400">
+                  ×{currentMultiplier} XP
+                </span>
+              )}
+              <span className="text-xs font-medium text-foreground">
+                +{Math.round(activity.xp * (isDone ? xpMultiplier : currentMultiplier))} XP
+              </span>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* ── Setup (collapsible) ── */}
-      {activity.setup && (
-        <div className="mb-5 overflow-hidden rounded-xl border border-border bg-elevated">
-          <button
-            type="button"
-            onClick={() => setSetupOpen((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-elevated/80"
-          >
-            <span>Lab Setup Instructions</span>
-            {setupOpen ? (
-              <ChevronUp className="size-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="size-4 text-muted-foreground" />
-            )}
-          </button>
-          {setupOpen && (
-            <div className="border-t border-border px-4 py-4">
-              <SetupContent content={activity.setup} />
+          <h1 className="text-xl font-bold tracking-tight text-foreground">{activity.title}</h1>
+
+          {/* Mission brief */}
+          <div className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-3.5">
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-orange-400">
+              Mission
+            </p>
+            <p className="text-xs text-foreground/90 leading-relaxed">{activity.mission}</p>
+          </div>
+
+          {/* Task Stepper Selector */}
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Task Progression ({passedCount}/{activity.tasks.length})
+              </span>
+              <span className="text-xs font-mono text-primary">
+                {Math.round((passedCount / activity.tasks.length) * 100)}% Complete
+              </span>
             </div>
-          )}
-        </div>
-      )}
 
-      {/* ── Tasks ── */}
-      <div className="mb-6">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-foreground">Tasks</h2>
-          <span className="text-xs text-muted-foreground">
-            {isDone ? activity.tasks.length : passedCount}/{activity.tasks.length} verified
-          </span>
-        </div>
+            {/* Stepper buttons */}
+            <div className="flex gap-2 border-b border-border pb-2 overflow-x-auto">
+              {activity.tasks.map((task, idx) => {
+                const state = taskStates[task.id]!;
+                const taskVerified = isDone || state.verifyState === "passed" || state.selfReported;
+                const isActive = activeTaskObj.id === task.id;
 
-        {/* Progress bar */}
-        <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-border">
-          <div
-            className="h-full rounded-full bg-orange-400 transition-[width] duration-500"
-            style={{ width: `${isDone ? 100 : (passedCount / activity.tasks.length) * 100}%` }}
-          />
-        </div>
+                return (
+                  <button
+                    key={task.id}
+                    onClick={() => setExpandedTask(task.id)}
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-all shrink-0",
+                      isActive
+                        ? "border border-primary/40 bg-primary/10 text-primary font-semibold"
+                        : taskVerified
+                        ? "border border-green-500/20 bg-green-500/5 text-green-400"
+                        : "border border-border bg-elevated text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {taskVerified ? (
+                      <CheckCircle2 className="size-3.5 text-green-400 shrink-0" />
+                    ) : (
+                      <Circle className="size-3.5 shrink-0" />
+                    )}
+                    <span>
+                      {idx + 1}. {task.title.length > 18 ? task.title.slice(0, 18) + "…" : task.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-        <div className="space-y-3">
-          {activity.tasks.map((task, idx) => {
-            const state = taskStates[task.id]!;
-            const isExpanded = expandedTask === task.id && !isDone;
-            const taskVerified = isDone || state.verifyState === "passed" || state.selfReported;
+          {/* Active Task Card */}
+          <div className="rounded-xl border border-border bg-elevated p-4 space-y-4">
+            <div>
+              <span className="rounded bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                Task {activity.tasks.findIndex((t) => t.id === activeTaskObj.id) + 1} of {activity.tasks.length}
+              </span>
+              <h3 className="mt-1.5 text-base font-bold text-foreground">{activeTaskObj.title}</h3>
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                {activeTaskObj.description}
+              </p>
+            </div>
 
-            return (
-              <TaskCard
-                key={task.id}
-                task={task}
-                idx={idx}
-                state={state}
-                isExpanded={isExpanded}
-                taskVerified={taskVerified}
-                isDone={isDone}
-                hintsRevealed={state.hintsRevealed}
-                onExpand={() => setExpandedTask(isExpanded ? null : task.id)}
-                onVerify={() => handleVerify(task)}
-                onSelfReport={() => handleSelfReport(task.id)}
-                onHint={() => handleHint(task.id)}
-              />
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── Complete / Done ── */}
-      <div className="border-t border-border pt-6">
-        {isDone ? (
-          <div className="rounded-xl border border-orange-400/20 bg-orange-400/5 p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-orange-400/30 bg-orange-400/10">
-                <ShieldCheck className="size-5 text-orange-400" strokeWidth={2} />
-              </div>
+            {/* Commands to run */}
+            {activeTaskObj.commands && activeTaskObj.commands.length > 0 && (
               <div>
-                <p className="text-sm font-bold text-foreground">Lab Verified & Complete!</p>
-                {xpAwarded !== null && (
-                  <p className="text-xs text-muted-foreground">
-                    +{xpAwarded} XP
-                    {xpMultiplier < 1.0 && (
-                      <span className="ml-1 text-yellow-400">(×{xpMultiplier} — hints used)</span>
+                <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                  <Terminal className="size-3.5 text-primary" />
+                  Commands to run
+                </p>
+                <div className="space-y-1.5">
+                  {activeTaskObj.commands.map((cmd, i) => (
+                    <CommandLine key={i} command={cmd} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Hint Ladder */}
+            {activeTaskObj.hints && activeTaskObj.hints.length > 0 && (
+              <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1 text-xs font-semibold text-yellow-400">
+                    <Lightbulb className="size-3.5" />
+                    Hint Ladder
+                    {activeTaskState.hintsRevealed > 0 && (
+                      <span className="ml-1 text-[10px] text-muted-foreground">
+                        ({activeTaskState.hintsRevealed}/{activeTaskObj.hints.length} revealed)
+                      </span>
                     )}
-                    {xpMultiplier === 1.0 && (
-                      <span className="ml-1 text-primary"> — independent solve! 🎯</span>
-                    )}
-                  </p>
+                  </span>
+                  {activeTaskState.hintsRevealed < activeTaskObj.hints.length && (
+                    <button
+                      type="button"
+                      onClick={() => handleHint(activeTaskObj.id)}
+                      className="rounded bg-yellow-500/20 px-2 py-0.5 text-[11px] font-semibold text-yellow-400 hover:bg-yellow-500/30 transition-colors"
+                    >
+                      {activeTaskState.hintsRevealed === 0 ? "Get Hint" : "Next Hint"} (−XP)
+                    </button>
+                  )}
+                </div>
+                {Array.from({ length: activeTaskState.hintsRevealed }, (_, i) => (
+                  <div key={i} className="rounded border border-yellow-500/20 bg-background p-2 text-xs text-muted-foreground">
+                    <span className="font-semibold text-yellow-400">Hint {i + 1}: </span>
+                    {activeTaskObj.hints![i]}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Task Action Bar */}
+            <div className="pt-2 flex items-center justify-between border-t border-border">
+              <button
+                type="button"
+                onClick={() => handleVerify(activeTaskObj)}
+                disabled={activeTaskState.verifyState === "running" || isDone}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all",
+                  activeTaskState.verifyState === "running"
+                    ? "bg-orange-500/20 text-orange-400 cursor-wait"
+                    : "bg-orange-500 text-white hover:bg-orange-500/90 active:scale-[0.98]",
                 )}
+              >
+                {activeTaskState.verifyState === "running" ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Verifying Task...
+                  </>
+                ) : (
+                  <>
+                    <Play className="size-3.5" />
+                    Verify Task {activity.tasks.findIndex((t) => t.id === activeTaskObj.id) + 1}
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelfReport(activeTaskObj.id)}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+              >
+                Mark Task Done
+              </button>
+            </div>
+          </div>
+
+          {/* Complete Lab Action */}
+          {isDone ? (
+            <div className="flex items-center justify-between rounded-xl border border-green-500/20 bg-green-500/5 p-4">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="size-5 text-green-400" />
+                <div>
+                  <p className="text-xs font-bold text-foreground">Lab Complete!</p>
+                  <p className="text-[11px] text-muted-foreground">+{xpAwarded} XP awarded</p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={onComplete}
-                className="ml-auto flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                className="flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
               >
-                Next
-                <ArrowRight className="size-3.5" />
+                Next Activity <ArrowRight className="size-3.5" />
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {!allTasksVerified && (
-              <p className="text-center text-xs text-muted-foreground">
-                Verify all tasks to complete the lab
-              </p>
-            )}
+          ) : (
             <button
               type="button"
               onClick={handleComplete}
               disabled={!allTasksVerified}
-              id="complete-lab"
               className={cn(
-                "flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all",
+                "flex h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-all",
                 allTasksVerified
-                  ? "bg-orange-500 text-white hover:bg-orange-500/90 active:scale-[0.99]"
-                  : "cursor-not-allowed border border-border text-muted-foreground",
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                  : "cursor-not-allowed border border-border text-muted-foreground bg-elevated/40",
               )}
             >
               <ShieldCheck className="size-4" />
-              {allTasksVerified ? "Submit Lab" : `Verify all ${activity.tasks.length} tasks first`}
+              {allTasksVerified ? "Submit & Complete Lab" : `Verify all ${activity.tasks.length} tasks to complete`}
+            </button>
+          )}
+        </div>
+
+        {/* ─── RIGHT PANEL: Engineering Console & Verification (col-span-6) ─── */}
+        <div className="lg:col-span-6 flex flex-col rounded-xl border border-border bg-elevated overflow-hidden min-h-[550px]">
+          {/* Console Tab Header */}
+          <div className="flex items-center border-b border-border bg-background px-3">
+            <button
+              onClick={() => setActiveConsoleTab("verify")}
+              className={cn(
+                "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all",
+                activeConsoleTab === "verify"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <ShieldCheck className="size-4" />
+              VERIFY
+            </button>
+            <button
+              onClick={() => setActiveConsoleTab("terminal")}
+              className={cn(
+                "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all",
+                activeConsoleTab === "terminal"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Terminal className="size-4" />
+              TERMINAL
+            </button>
+            <button
+              onClick={() => setActiveConsoleTab("mentor")}
+              className={cn(
+                "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all",
+                activeConsoleTab === "mentor"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Zap className="size-4" />
+              AI MENTOR
             </button>
           </div>
-        )}
+
+          {/* Console Tab Content */}
+          <div className="flex-1 p-4 overflow-y-auto">
+            {/* ── VERIFY TAB ── */}
+            {activeConsoleTab === "verify" && (
+              <div className="space-y-4">
+                {/* OEH Task Workspace Connect */}
+                {activity.oehTaskId && (
+                  <WorkspaceConnect
+                    taskId={activity.oehTaskId}
+                    taskType="lab"
+                    taskTitle={activity.title}
+                  />
+                )}
+
+                {/* Proof of skill rule */}
+                <div className="rounded-lg border border-border bg-background p-3 flex items-start gap-2.5">
+                  <Info className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+                  <div className="text-xs text-muted-foreground leading-relaxed">
+                    <span className="font-semibold text-foreground">Proof-of-Skill:</span> Run checks locally via OEH CLI (<code className="font-mono text-primary">oeh verify</code>) or platform.
+                  </div>
+                </div>
+
+                {/* Live verification checks status */}
+                {activeTaskState.lastRun && (
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <p className="text-xs font-semibold text-muted-foreground">Last Verification Run</p>
+                    <div className="space-y-1.5">
+                      {activeTaskState.lastRun.checkResults.map((res) => (
+                        <div
+                          key={res.checkId}
+                          className={cn(
+                            "flex items-center justify-between rounded-lg border px-3 py-2 text-xs",
+                            res.status === "passed"
+                              ? "border-green-500/20 bg-green-500/5 text-green-400"
+                              : "border-red-500/20 bg-red-500/5 text-red-400",
+                          )}
+                        >
+                          <div className="flex items-center gap-2">
+                            {res.status === "passed" ? (
+                              <CheckCircle2 className="size-4 text-green-400" />
+                            ) : (
+                              <XCircle className="size-4 text-red-400" />
+                            )}
+                            <span className="font-medium">{res.checkId}</span>
+                          </div>
+                          <span className="font-mono text-[11px]">{res.evidence || res.status}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── TERMINAL TAB ── */}
+            {activeConsoleTab === "terminal" && (
+              <div className="space-y-3 font-mono text-xs">
+                <div className="rounded-lg border border-border bg-[#0d0d0d] p-3 text-muted-foreground space-y-2">
+                  <p className="text-primary font-semibold"># OEH CLI Cheatsheet</p>
+                  <p>1. Start task workspace:</p>
+                  <code className="block text-foreground bg-background p-2 rounded">oeh task start {activity.oehTaskId ?? "ie-ch03-lab-001"}</code>
+                  <p>2. Verify local checks:</p>
+                  <code className="block text-foreground bg-background p-2 rounded">oeh verify</code>
+                  <p>3. Submit to platform:</p>
+                  <code className="block text-foreground bg-background p-2 rounded">oeh submit</code>
+                  <p>4. Ask AI Mentor for help:</p>
+                  <code className="block text-foreground bg-background p-2 rounded">oeh mentor</code>
+                </div>
+              </div>
+            )}
+
+            {/* ── AI MENTOR TAB ── */}
+            {activeConsoleTab === "mentor" && (
+              <div className="flex flex-col h-full space-y-3 min-h-[380px]">
+                <div className="flex-1 space-y-2 overflow-y-auto max-h-[340px] pr-1">
+                  {mentorChat.map((msg, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "rounded-xl p-3 text-xs leading-relaxed max-w-[85%]",
+                        msg.role === "user"
+                          ? "ml-auto bg-primary text-primary-foreground font-medium"
+                          : "mr-auto border border-border bg-background text-foreground",
+                      )}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                  {isAskingMentor && (
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Loader2 className="size-3.5 animate-spin" />
+                      Consulting AI Mentor...
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 border-t border-border pt-2">
+                  <input
+                    value={mentorInput}
+                    onChange={(e) => setMentorInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && void handleAskMentor()}
+                    placeholder="Ask AI Mentor a question about this task..."
+                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                  />
+                  <button
+                    onClick={() => void handleAskMentor()}
+                    disabled={isAskingMentor || !mentorInput.trim()}
+                    className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  >
+                    Ask
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

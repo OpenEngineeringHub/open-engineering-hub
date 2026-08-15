@@ -210,285 +210,324 @@ export function ProjectActivityView({ activity, courseId, chapterId, onComplete 
         ? "text-yellow-400"
         : "text-red-400";
 
+  const [activeConsoleTab, setActiveConsoleTab] = useState<"verify" | "terminal" | "mentor">("verify");
+  const [mentorInput, setMentorInput] = useState("");
+  const [mentorChat, setMentorChat] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
+    {
+      role: "assistant",
+      text: `Welcome to the "${activity.title}" Project Console! Ask me any questions about system design, FastAPI schemas, streaming SSE, or performance criteria.`,
+    },
+  ]);
+  const [isAskingMentor, setIsAskingMentor] = useState(false);
+
+  async function handleAskMentor() {
+    if (!mentorInput.trim() || isAskingMentor) return;
+    const userQ = mentorInput.trim();
+    setMentorInput("");
+    setMentorChat((prev) => [...prev, { role: "user", text: userQ }]);
+    setIsAskingMentor(true);
+
+    try {
+      const res = await fetch("http://localhost:8787/api/mentor/help", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          task_id: activity.oehTaskId ?? activity.id,
+          task_title: activity.title,
+          user_prompt: userQ,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { guidance: string };
+        setMentorChat((prev) => [...prev, { role: "assistant", text: data.guidance }]);
+      } else {
+        setMentorChat((prev) => [
+          ...prev,
+          { role: "assistant", text: `💡 Project Hint: Verify your HTTP routes and test with 'oeh verify'.` },
+        ]);
+      }
+    } catch {
+      setMentorChat((prev) => [
+        ...prev,
+        { role: "assistant", text: `💡 Project Hint: Check requirements.txt and README.md before submitting.` },
+      ]);
+    } finally {
+      setIsAskingMentor(false);
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-2xl">
-      {/* Header */}
-      <div className="mb-5 flex items-center gap-2">
-        <span className="rounded-md border border-green-400/20 bg-green-400/10 px-2 py-0.5 text-xs font-medium text-green-400">
-          🏗️ Project
-        </span>
-        <span className="text-xs text-muted-foreground">~{activity.estimateMinutes} min</span>
-        <span className="ml-auto text-xs text-muted-foreground">+{activity.xp} XP</span>
-      </div>
+    <div className="w-full max-w-7xl mx-auto px-2 py-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* ─── LEFT PANEL: Project Brief & Deliverables (col-span-6) ─── */}
+        <div className="lg:col-span-6 space-y-4">
+          {/* Header */}
+          <div className="flex items-center gap-2">
+            <span className="rounded-md border border-green-400/20 bg-green-400/10 px-2 py-0.5 text-xs font-semibold text-green-400">
+              🏗️ Project
+            </span>
+            <span className="text-xs text-muted-foreground">~{activity.estimateMinutes} min</span>
+            <span className="ml-auto text-xs font-medium text-foreground">+{activity.xp} XP</span>
+          </div>
 
-      <h1 className="mb-4 text-xl font-bold text-foreground">{activity.title}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-foreground">{activity.title}</h1>
 
-      {/* Description */}
-      <div className="mb-6 rounded-xl border border-border bg-elevated p-5">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Project Brief
-        </p>
-        <p className="text-sm text-foreground leading-relaxed">{activity.description}</p>
-      </div>
+          {/* Brief */}
+          <div className="rounded-xl border border-green-500/20 bg-green-500/5 p-4">
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-green-400">
+              Project Brief
+            </p>
+            <p className="text-xs text-foreground/90 leading-relaxed">{activity.description}</p>
+          </div>
 
-      {/* OEH Workspace Connect (CLI) */}
-      {activity.oehTaskId && (
-        <div className="mb-6">
-          <WorkspaceConnect
-            taskId={activity.oehTaskId}
-            taskType="prj"
-            taskTitle={activity.title}
-          />
-        </div>
-      )}
+          {/* Project Requirements Stepper */}
+          <div className="rounded-xl border border-border bg-elevated p-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Required Deliverables & Specs
+            </h3>
+            <ul className="space-y-2">
+              {activity.requirements.map((req, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-foreground/90">
+                  <CheckCircle2 className="size-3.5 text-primary shrink-0 mt-0.5" />
+                  <span>{req}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-      {/* Evaluation criteria (visible checks) */}
-      <div className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold text-foreground">Evaluation Criteria</h2>
-        <div className="space-y-2">
-          {Object.entries(byCategory).map(([category, checks]) => {
-            const isOpen = expandedCategory === category;
-            const catPoints = checks.reduce((s, c) => s + c.points, 0);
-            const catLabel = CATEGORY_LABELS[category] ?? category;
-            const catColor = CATEGORY_COLORS[category] ?? "text-muted-foreground border-border bg-elevated";
+          {/* Submission Form */}
+          <div className="rounded-xl border border-border bg-elevated p-4 space-y-3">
+            <p className="text-xs font-semibold text-foreground">Submit Your Project</p>
 
-            const catResults = checkResults.filter((r) =>
-              checks.some((c) => c.id === r.checkId),
-            );
-            const catPassed = catResults.filter((r) => r.status === "passed").length;
+            <div>
+              <label className="mb-1 block text-xs text-muted-foreground">What did you build? *</label>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe your implementation, architecture choices, and what you learned..."
+                className="h-20 w-full rounded-lg border border-border bg-background p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+              />
+              {errors["description"] && (
+                <p className="mt-1 text-[11px] text-red-400">{errors["description"]}</p>
+              )}
+            </div>
 
-            return (
-              <div key={category} className="overflow-hidden rounded-xl border border-border bg-elevated">
+            <div>
+              <label className="mb-1 block text-xs text-muted-foreground">GitHub Repository URL (Optional)</label>
+              <input
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://github.com/username/inference-endpoint"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            {isDone ? (
+              <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="size-5 text-green-400" />
+                  <div>
+                    <p className="text-xs font-bold text-foreground">Project Evaluated!</p>
+                    <p className="text-[11px] text-muted-foreground">+{xpAwarded} XP awarded</p>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setExpandedCategory(isOpen ? null : category)}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-elevated/80"
+                  onClick={onComplete}
+                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                 >
-                  <span className={cn("rounded-md border px-2 py-0.5 text-xs font-medium", catColor)}>
-                    {catLabel}
-                  </span>
-                  <span className="flex-1 text-xs text-muted-foreground">
-                    {checks.length} checks · {catPoints} pts
-                  </span>
-                  {catResults.length > 0 && (
-                    <span className="text-xs text-muted-foreground">
-                      {catPassed}/{checks.length} passed
-                    </span>
-                  )}
-                  {isOpen ? (
-                    <ChevronUp className="size-4 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="size-4 text-muted-foreground" />
-                  )}
+                  Complete Course Section
                 </button>
-
-                {isOpen && (
-                  <div className="border-t border-border divide-y divide-border">
-                    {checks.map((check) => {
-                      const result = checkResults.find((r) => r.checkId === check.id);
-                      const isHidden = check.id.startsWith("rc-hidden");
-
-                      return (
-                        <div key={check.id} className="flex items-start gap-3 px-4 py-3">
-                          <div className="mt-0.5 shrink-0">
-                            {result?.status === "running" ? (
-                              <Loader2 className="size-4 animate-spin text-orange-400" />
-                            ) : result?.status === "passed" ? (
-                              <CheckCircle2 className="size-4 text-green-400" />
-                            ) : result?.status === "failed" ? (
-                              <AlertCircle className="size-4 text-red-400" />
-                            ) : isHidden ? (
-                              <Lock className="size-4 text-muted-foreground/50" />
-                            ) : (
-                              <div className="size-4 rounded-full border-2 border-border" />
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className={cn("text-sm font-medium", isHidden ? "text-muted-foreground/60" : "text-foreground")}>
-                              {check.label}
-                            </p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                              {check.visibleTest}
-                            </p>
-                            {result?.feedback && result.status !== "pending" && (
-                              <p className={cn("mt-1 text-xs", result.status === "passed" ? "text-green-400" : "text-red-400")}>
-                                {result.feedback}
-                              </p>
-                            )}
-                          </div>
-                          <span className="shrink-0 text-xs text-muted-foreground">
-                            {result?.status === "passed"
-                              ? `${result.pointsAwarded}/${check.points}`
-                              : result?.status === "failed"
-                                ? `${result.pointsAwarded}/${check.points}`
-                                : `${check.points} pts`}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Deliverables */}
-      {activity.deliverables && (
-        <div className="mb-6 rounded-xl border border-border bg-elevated/50 p-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Required Deliverables
-          </p>
-          <ul className="space-y-1">
-            {activity.deliverables.map((d, i) => (
-              <li key={i} className="flex items-start gap-2 text-xs text-foreground">
-                <span className="mt-0.5 size-4 shrink-0 rounded border border-green-400/30 bg-green-400/10 text-center text-xs font-bold text-green-400 leading-4">
-                  {i + 1}
-                </span>
-                {d}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Submission form or complete state */}
-      {isDone || evalStep !== "idle" ? (
-        <div className="rounded-xl border border-green-500/20 bg-green-500/5 p-5 space-y-4">
-          {/* Evaluation pipeline status */}
-          {evalStep !== "idle" && evalStep !== "complete" && (
-            <div className="space-y-2">
-              {((): ReactElement => {
-                const s = evalStep as string;
-                return (
-                  <>
-                    <EvalStepRow
-                      label="Analyzing submission"
-                      active={s === "analyzing"}
-                      done={["checking_requirements", "running_hidden_tests", "scoring", "complete"].includes(s)}
-                    />
-                    <EvalStepRow
-                      label="Checking requirements"
-                      active={s === "checking_requirements"}
-                      done={["running_hidden_tests", "scoring", "complete"].includes(s)}
-                    />
-                    <EvalStepRow
-                      label="Running hidden tests"
-                      active={s === "running_hidden_tests"}
-                      done={["scoring", "complete"].includes(s)}
-                    />
-                    <EvalStepRow
-                      label="Computing score"
-                      active={s === "scoring"}
-                      done={s === "complete"}
-                    />
-                  </>
-                );
-              })()}
-            </div>
-          )}
-
-          {/* Final score */}
-          {evalStep === "complete" && (
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-green-400/40 bg-green-400/10">
-                <span className={cn("text-xl font-black", scoreColor)}>{totalScore}</span>
-              </div>
-              <div>
-                <p className="font-bold text-foreground">Project Evaluated</p>
-                <p className="text-xs text-muted-foreground">
-                  Score: {totalScore}/100 ·{" "}
-                  {totalScore >= 80 ? "Excellent!" : totalScore >= 60 ? "Good work" : "Needs improvement"}
-                </p>
-                {xpAwarded !== null && (
-                  <p className="mt-1 text-xs text-primary">+{xpAwarded} XP awarded</p>
-                )}
-              </div>
+            ) : (
               <button
                 type="button"
-                onClick={onComplete}
-                className="ml-auto flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                onClick={handleSubmit}
+                disabled={evalStep !== "idle"}
+                className={cn(
+                  "flex h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-all",
+                  evalStep !== "idle"
+                    ? "bg-green-500/20 text-green-400 cursor-wait"
+                    : "bg-green-500 text-white hover:bg-green-500/90 active:scale-[0.98]",
+                )}
               >
-                Continue
-                <ArrowRight className="size-3.5" />
+                {evalStep !== "idle" ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Evaluating Project...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="size-4" />
+                    Submit & Evaluate Project
+                  </>
+                )}
               </button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-4 rounded-xl border border-border bg-elevated p-5">
-          <h2 className="text-sm font-semibold text-foreground">Submit Your Project</h2>
-
-          {/* Description */}
-          <div>
-            <label
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-foreground"
-              htmlFor="project-description"
-            >
-              <FileText className="size-3.5" />
-              What did you build? *
-            </label>
-            <textarea
-              id="project-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe your implementation, design decisions, architecture choices, and what you learned. The more detail you provide, the better AI evaluation you'll receive..."
-              rows={5}
-              className={cn(
-                "w-full resize-none rounded-lg border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground",
-                "focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors",
-                errors["description"] ? "border-red-500" : "border-border",
-              )}
-            />
-            {errors["description"] ? (
-              <p className="mt-1 text-xs text-red-400">{errors["description"]}</p>
-            ) : (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {description.length < 100
-                  ? `${100 - description.length} more characters for better AI evaluation`
-                  : "✓ Good amount of detail"}
-              </p>
             )}
           </div>
+        </div>
 
-          {/* URL */}
-          <div>
-            <label
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-foreground"
-              htmlFor="project-url"
+        {/* ─── RIGHT PANEL: Engineering Console & Verification (col-span-6) ─── */}
+        <div className="lg:col-span-6 flex flex-col rounded-xl border border-border bg-elevated overflow-hidden min-h-[550px]">
+          {/* Console Header Tabs */}
+          <div className="flex items-center border-b border-border bg-background px-3">
+            <button
+              onClick={() => setActiveConsoleTab("verify")}
+              className={cn(
+                "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all",
+                activeConsoleTab === "verify"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
             >
-              <GitBranch className="size-3.5" />
-              GitHub Repository URL *
-            </label>
-            <input
-              id="project-url"
-              type="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://github.com/username/inference-endpoint"
-              className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
-            />
-            <p className="mt-1 text-xs text-muted-foreground">
-              Required for automated evaluation. Your repo will be analyzed against the criteria above.
-            </p>
+              <ShieldCheck className="size-4" />
+              EVALUATION & VERIFY
+            </button>
+            <button
+              onClick={() => setActiveConsoleTab("terminal")}
+              className={cn(
+                "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all",
+                activeConsoleTab === "terminal"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Terminal className="size-4" />
+              TERMINAL
+            </button>
+            <button
+              onClick={() => setActiveConsoleTab("mentor")}
+              className={cn(
+                "flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition-all",
+                activeConsoleTab === "mentor"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Zap className="size-4" />
+              AI MENTOR
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSubmit}
-            id="submit-project"
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-600 text-sm font-semibold text-white transition-all hover:bg-green-600/90 active:scale-[0.99]"
-          >
-            <ShieldCheck className="size-4" />
-            Submit & Evaluate Project
-          </button>
+          {/* Console Tab Content */}
+          <div className="flex-1 p-4 overflow-y-auto">
+            {/* ── VERIFY TAB ── */}
+            {activeConsoleTab === "verify" && (
+              <div className="space-y-4">
+                {/* OEH Workspace Connect */}
+                {activity.oehTaskId && (
+                  <WorkspaceConnect
+                    taskId={activity.oehTaskId}
+                    taskType="prj"
+                    taskTitle={activity.title}
+                  />
+                )}
 
-          <p className="text-center text-xs text-muted-foreground">
-            Your project will be evaluated against {requirementChecks.length} criteria including hidden tests.
-          </p>
+                {/* Categories Breakdown */}
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground">Evaluation Rubric</p>
+                  {Object.entries(byCategory).map(([category, checks]) => {
+                    const isOpen = expandedCategory === category;
+                    const catLabel = CATEGORY_LABELS[category] ?? category;
+                    const catColor = CATEGORY_COLORS[category] ?? "text-muted-foreground border-border bg-elevated";
+                    const catResults = checkResults.filter((r) => checks.some((c) => c.id === r.checkId));
+                    const catPassed = catResults.filter((r) => r.status === "passed").length;
+
+                    return (
+                      <div key={category} className="rounded-lg border border-border bg-background overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedCategory(isOpen ? null : category)}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left"
+                        >
+                          <span className={cn("rounded px-2 py-0.5 text-[11px] font-semibold border", catColor)}>
+                            {catLabel}
+                          </span>
+                          <span className="text-xs text-muted-foreground font-mono">
+                            {catPassed}/{checks.length} passed
+                          </span>
+                        </button>
+                        {isOpen && (
+                          <div className="border-t border-border p-2.5 space-y-1.5">
+                            {checks.map((check) => {
+                              const res = checkResults.find((r) => r.checkId === check.id);
+                              return (
+                                <div key={check.id} className="flex items-center justify-between text-xs py-1">
+                                  <span className="text-foreground">{check.label}</span>
+                                  <span className="font-mono text-muted-foreground">{res?.status ?? "pending"}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ── TERMINAL TAB ── */}
+            {activeConsoleTab === "terminal" && (
+              <div className="space-y-3 font-mono text-xs">
+                <div className="rounded-lg border border-border bg-[#0d0d0d] p-3 text-muted-foreground space-y-2">
+                  <p className="text-primary font-semibold"># Project CLI Commands</p>
+                  <p>Start project workspace:</p>
+                  <code className="block text-foreground bg-background p-2 rounded">oeh task start {activity.oehTaskId ?? "ie-ch04-prj-001"}</code>
+                  <p>Run local tests:</p>
+                  <code className="block text-foreground bg-background p-2 rounded">oeh verify</code>
+                  <p>Submit for remote verification:</p>
+                  <code className="block text-foreground bg-background p-2 rounded">oeh submit</code>
+                </div>
+              </div>
+            )}
+
+            {/* ── AI MENTOR TAB ── */}
+            {activeConsoleTab === "mentor" && (
+              <div className="flex flex-col h-full space-y-3 min-h-[380px]">
+                <div className="flex-1 space-y-2 overflow-y-auto max-h-[340px] pr-1">
+                  {mentorChat.map((msg, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "rounded-xl p-3 text-xs leading-relaxed max-w-[85%]",
+                        msg.role === "user"
+                          ? "ml-auto bg-primary text-primary-foreground font-medium"
+                          : "mr-auto border border-border bg-background text-foreground",
+                      )}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                  {isAskingMentor && (
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Loader2 className="size-3.5 animate-spin" />
+                      Consulting AI Mentor...
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 border-t border-border pt-2">
+                  <input
+                    value={mentorInput}
+                    onChange={(e) => setMentorInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && void handleAskMentor()}
+                    placeholder="Ask AI Mentor a question about this project..."
+                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                  />
+                  <button
+                    onClick={() => void handleAskMentor()}
+                    disabled={isAskingMentor || !mentorInput.trim()}
+                    className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  >
+                    Ask
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
