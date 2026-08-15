@@ -1172,6 +1172,25 @@ function SettingsPage() {
             keywords: "cli token workspace oeh login authentication",
             render: () => (
               <div className="w-full space-y-4">
+                {/* 1-Line CLI Install instructions */}
+                <div className="rounded-xl border border-border bg-background p-3.5 space-y-2.5">
+                  <p className="text-xs font-semibold text-foreground">1-Line CLI Installer (No Go needed)</p>
+                  <div className="space-y-2">
+                    <div>
+                      <p className="text-[10px] text-muted-foreground mb-1">Windows (PowerShell)</p>
+                      <code className="block rounded bg-muted/60 px-2 py-1 font-mono text-[11px] text-foreground select-all">
+                        irm https://install.openengineering.dev/windows.ps1 | iex
+                      </code>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground mb-1">macOS / Linux (Bash/Zsh)</p>
+                      <code className="block rounded bg-muted/60 px-2 py-1 font-mono text-[11px] text-foreground select-all">
+                        curl -fsSL https://install.openengineering.dev | sh
+                      </code>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Token generator */}
                 <div className="flex items-end gap-2">
                   <div className="flex-1">
