@@ -7,9 +7,10 @@
  */
 
 import { useState } from "react";
-import { Monitor, Cloud, Box, Copy, Check, Terminal, ExternalLink, ChevronDown, ChevronUp, Zap, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import { Monitor, Cloud, Box, Copy, Check, Terminal, ExternalLink, ChevronDown, ChevronUp, Zap, AlertCircle, CheckCircle2, Clock, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/user-store";
+import { useSubmissionPoller } from "@/hooks/use-submission-poller";
 import type { OehTaskType } from "@/lib/oeh-protocol";
 import type { OehCliSubmissionStatus } from "@/lib/types/user";
 
@@ -108,6 +109,12 @@ export function WorkspaceConnect({ taskId, taskType, taskTitle, codespacesRepo }
 
   const latestSubmission = useUserStore((s) => s.getLatestCliSubmission(taskId));
 
+  // Real-time polling — stops automatically when terminal state is reached
+  useSubmissionPoller(taskId);
+
+  const isPolling = latestSubmission &&
+    (latestSubmission.status === "received" || latestSubmission.status === "running");
+
   const codespacesUrl = codespacesRepo
     ? `https://codespaces.new/${codespacesRepo}?quickstart=1`
     : `https://github.com/codespaces/new?template_repository=open-engineering-hub%2Foeh-workspace&ref=main`;
@@ -130,9 +137,12 @@ export function WorkspaceConnect({ taskId, taskType, taskTitle, codespacesRepo }
         </div>
         {latestSubmission && (
           <div className="flex items-center gap-1.5">
-            {statusIcon(latestSubmission.status)}
+            {isPolling
+              ? <RefreshCw className="size-4 text-blue-400 animate-spin" />
+              : statusIcon(latestSubmission.status)
+            }
             <span className={cn("text-xs font-medium", statusColor(latestSubmission.status))}>
-              {latestSubmission.status === "passed" ? "Verified" : latestSubmission.status}
+              {isPolling ? "Verifying…" : latestSubmission.status === "passed" ? "Verified" : latestSubmission.status}
             </span>
           </div>
         )}
