@@ -942,13 +942,13 @@ export const useUserStore = create<UserState>()(
           id: genId(),
           userId: profile.id,
           taskId,
-          activityId,
           status: "received",
-          localEvidence: { stepsPassed, stepsTotal, metrics },
+          localEvidence: { stepsPassed, stepsTotal, ...(metrics ? { metrics } : {}) },
           submittedAt: new Date().toISOString(),
-          cliVersion,
-          gitCommit,
-          repoUrl,
+          ...(activityId ? { activityId } : {}),
+          ...(cliVersion ? { cliVersion } : {}),
+          ...(gitCommit ? { gitCommit } : {}),
+          ...(repoUrl ? { repoUrl } : {}),
         };
         set((s) => ({ cliSubmissions: [...s.cliSubmissions, submission] }));
         return submission;

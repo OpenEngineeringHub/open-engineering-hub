@@ -60,9 +60,9 @@ export function useSubmissionPoller(taskId: string | undefined): void {
     // Only start polling if there is a submission in a non-terminal state
     if (!latestSubmission) return;
     if (TERMINAL_STATES.has(latestSubmission.status)) return;
-    if (!latestSubmission.submissionId) return;
+    if (!latestSubmission.id) return;
 
-    const submissionId = latestSubmission.submissionId;
+    const submissionId = latestSubmission.id;
     pollCount.current = 0;
 
     function stopPolling() {
@@ -105,5 +105,5 @@ export function useSubmissionPoller(taskId: string | undefined): void {
     return () => {
       stopPolling();
     };
-  }, [latestSubmission?.submissionId, latestSubmission?.status, updateStatus]);
+  }, [latestSubmission?.id, latestSubmission?.status, updateStatus]);
 }

@@ -15,6 +15,9 @@ import {
   ChevronUp,
   Lock,
   Star,
+  Terminal,
+  Info,
+  XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WorkspaceConnect } from "./workspace-connect";
