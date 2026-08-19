@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
+import { supabase } from "@/lib/supabase";
 import {
   Bell,
   Command,
@@ -409,10 +410,11 @@ export function TopNav() {
               <div className="border-t border-border py-1.5">
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
+                    await supabase.auth.signOut();
                     clearProfile();
                     setProfileOpen(false);
-                    window.location.href = "/auth/profile-setup";
+                    window.location.href = "/auth/login";
                   }}
                   className="flex w-full items-center gap-2.5 px-4 py-2 type-nav text-danger transition-colors duration-150 hover:bg-danger/10"
                 >

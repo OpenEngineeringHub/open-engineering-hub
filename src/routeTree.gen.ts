@@ -19,6 +19,8 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResearchRouteImport } from './routes/research'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthProfileSetupRouteImport } from './routes/auth/profile-setup'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesCourseIdRouteRouteImport } from './routes/courses/$courseId/route'
@@ -78,6 +80,16 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthProfileSetupRoute = AuthProfileSetupRouteImport.update({
   id: '/auth/profile-setup',
   path: '/auth/profile-setup',
@@ -134,6 +146,8 @@ export interface FileRoutesByFullPath {
   '/roadmap': typeof RoadmapRoute
   '/settings': typeof SettingsRoute
   '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
   '/auth/profile-setup': typeof AuthProfileSetupRoute
   '/courses/': typeof CoursesIndexRoute
   '/courses/$courseId/path': typeof CoursesCourseIdPathRoute
@@ -153,6 +167,8 @@ export interface FileRoutesByTo {
   '/research': typeof ResearchRoute
   '/roadmap': typeof RoadmapRoute
   '/settings': typeof SettingsRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
   '/auth/profile-setup': typeof AuthProfileSetupRoute
   '/courses': typeof CoursesIndexRoute
   '/courses/$courseId/path': typeof CoursesCourseIdPathRoute
@@ -173,6 +189,8 @@ export interface FileRoutesById {
   '/roadmap': typeof RoadmapRoute
   '/settings': typeof SettingsRoute
   '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
   '/auth/profile-setup': typeof AuthProfileSetupRoute
   '/courses/': typeof CoursesIndexRoute
   '/courses/$courseId/path': typeof CoursesCourseIdPathRoute
@@ -195,6 +213,8 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/settings'
     | '/courses/$courseId'
+    | '/auth/callback'
+    | '/auth/login'
     | '/auth/profile-setup'
     | '/courses/'
     | '/courses/$courseId/path'
@@ -214,6 +234,8 @@ export interface FileRouteTypes {
     | '/research'
     | '/roadmap'
     | '/settings'
+    | '/auth/callback'
+    | '/auth/login'
     | '/auth/profile-setup'
     | '/courses'
     | '/courses/$courseId/path'
@@ -233,6 +255,8 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/settings'
     | '/courses/$courseId'
+    | '/auth/callback'
+    | '/auth/login'
     | '/auth/profile-setup'
     | '/courses/'
     | '/courses/$courseId/path'
@@ -254,6 +278,8 @@ export interface RootRouteChildren {
   RoadmapRoute: typeof RoadmapRoute
   SettingsRoute: typeof SettingsRoute
   CoursesCourseIdRouteRoute: typeof CoursesCourseIdRouteRouteWithChildren
+  AuthCallbackRoute: typeof AuthCallbackRoute
+  AuthLoginRoute: typeof AuthLoginRoute
   AuthProfileSetupRoute: typeof AuthProfileSetupRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
 }
@@ -328,6 +354,20 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/profile-setup': {
@@ -435,6 +475,8 @@ const rootRouteChildren: RootRouteChildren = {
   RoadmapRoute: RoadmapRoute,
   SettingsRoute: SettingsRoute,
   CoursesCourseIdRouteRoute: CoursesCourseIdRouteRouteWithChildren,
+  AuthCallbackRoute: AuthCallbackRoute,
+  AuthLoginRoute: AuthLoginRoute,
   AuthProfileSetupRoute: AuthProfileSetupRoute,
   CoursesIndexRoute: CoursesIndexRoute,
 }

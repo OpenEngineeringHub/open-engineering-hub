@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/shell/app-shell";
 import { useUserStore } from "@/store/user-store";
+import { supabase } from "@/lib/supabase";
 
 function NotFoundComponent() {
   return (
@@ -142,11 +143,40 @@ function RootComponent() {
     void useUserStore.persist.rehydrate();
   }, []);
 
-  // Auth guard: redirect to profile setup if no profile
+  // Listen to Supabase auth events (session restore, sign-in, sign-out)
+  useEffect(() => {
+    const setProfile = useUserStore.getState().setProfile;
+    const clearProfile = useUserStore.getState().clearProfile;
+
+    // Restore session from Supabase on mount (handles page refresh)
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user;
+      if (user && !useUserStore.getState().profile) {
+        const meta = user.user_metadata ?? {};
+        setProfile({
+          name: (meta["full_name"] as string) || (meta["name"] as string) || user.email?.split("@")[0] || "Engineer",
+          username: (meta["user_name"] as string) || (meta["username"] as string) || user.email?.split("@")[0] || "engineer",
+          email: user.email ?? "",
+          avatarUrl: (meta["avatar_url"] as string) || undefined,
+        });
+      }
+    });
+
+    // Subscribe to future auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        clearProfile();
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Auth guard: redirect to login if no profile
   useEffect(() => {
     if (pathname.startsWith("/auth")) return;
     if (!profile) {
-      void navigate({ to: "/auth/profile-setup", replace: true });
+      void navigate({ to: "/auth/login", replace: true });
     }
   }, [profile, pathname, navigate]);
 
